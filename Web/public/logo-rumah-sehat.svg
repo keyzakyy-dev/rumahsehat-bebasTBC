@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 212 44" fill="none" role="img" aria-label="Rumah Sehat Bebas TBC">
+  <defs>
+    <linearGradient id="rsFill" x1="22" y1="10" x2="22" y2="36" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#01EA75" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#00C763" stop-opacity="0.02" />
+    </linearGradient>
+    <linearGradient id="rsMint" x1="7" y1="26" x2="29" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#01EA75" />
+      <stop offset="100%" stop-color="#00A854" />
+    </linearGradient>
+  </defs>
+  <g transform="translate(2, 2)">
+    <path d="M11 17.5 L20.5 9.2 L30 17.5 V30.2 C30 31.8 28.8 33 27.2 33 H13.5 C12 33 11 31.9 11 30.4 V17.5 Z" fill="url(#rsFill)" />
+    <path d="M6.2 18.4 L19.1 7.3 C19.9 6.6 21.1 6.6 21.9 7.3 L34.8 18.4" stroke="#00172F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M30.5 15.2 V29.8 C30.5 31.8 28.9 33.4 26.9 33.4 H14.2" stroke="#00172F" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M5.5 23.2 C10.4 23.2 12.6 19.6 17.6 19.6 C20.8 19.6 22.8 20.6 25.2 20.2" stroke="url(#rsMint)" stroke-width="2.7" stroke-linecap="round" />
+    <path d="M8.8 28.2 C12.8 28.2 14.8 25.4 18.8 25.4 C21.2 25.4 22.8 26.1 24.6 25.8" stroke="url(#rsMint)" stroke-width="2.5" stroke-linecap="round" opacity="0.88" />
+    <circle cx="24.2" cy="14.2" r="2.2" fill="#01EA75" />
+  </g>
+  <text x="52" y="23" font-family="Outfit, system-ui, -apple-system, sans-serif" font-size="18.5" font-weight="600" letter-spacing="-0.4">
+    <tspan fill="#00172F">Rumah</tspan><tspan dx="4" fill="#00C763">Sehat</tspan>
+  </text>
+  <text x="52.5" y="36" font-family="Outfit, system-ui, -apple-system, sans-serif" font-size="9.5" font-weight="600" letter-spacing="2.3" fill="#535862">BEBAS TBC</text>
+</svg>

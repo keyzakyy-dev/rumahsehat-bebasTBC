@@ -1,0 +1,184 @@
+<mxfile host="app.diagrams.net" modified="2026-12-08T12:52:00.000Z" agent="WordCraft/DrawIO" version="24.7.0" type="device">
+  <diagram id="wireframe-rumah-sehat-tbc" name="Wireframe Antarmuka Desktop dan Android">
+    <mxGraphModel dx="1280" dy="1480" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="1260" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- Outer Blueprint Container -->
+        <mxCell id="wf_outer" value="" style="rounded=1;arcSize=2;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="16" y="16" width="1088" height="1216" as="geometry" />
+        </mxCell>
+
+        <!-- ================================================================== -->
+        <!-- SECTION 1: BERANDA (DESKTOP + ANDROID)                              -->
+        <!-- ================================================================== -->
+        <mxCell id="sec1_title" value="&lt;b&gt;1. Wireframe Halaman Beranda (Desktop &amp;amp; Android)&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=15;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="40" y="32" width="520" height="28" as="geometry" />
+        </mxCell>
+
+        <!-- Desktop Browser Group -->
+        <mxCell id="desk_frame" value="&amp;nbsp;&amp;nbsp;&amp;nbsp;&#9679; &#9679; &#9679; &amp;nbsp;&amp;nbsp;&amp;nbsp;&lt;b&gt;Desktop (1280px) - Halaman Beranda&lt;/b&gt;" style="swimlane;startSize=28;rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#F8FAFC;swimlaneFillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=2;align=left;fontFamily=Helvetica;fontSize=11;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="40" y="68" width="730" height="360" as="geometry" />
+        </mxCell>
+        <!-- Desktop Navbar -->
+        <mxCell id="desk_nav" value="" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1;" vertex="1" parent="1">
+          <mxGeometry x="54" y="106" width="702" height="32" as="geometry" />
+        </mxCell>
+        <mxCell id="desk_nav_logo" value="&lt;b&gt;Logo Brand&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=11;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="64" y="110" width="84" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="desk_nav_links" value="Beranda | Tur 3D | Materi TBC | Perbandingan | Mitos | Cek | Video" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;fontFamily=Helvetica;fontSize=10;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="155" y="110" width="465" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="desk_nav_util" value="&lt;b&gt;[ID/SU] [Audio]&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=right;verticalAlign=middle;fontFamily=Helvetica;fontSize=10;fontColor=#009E4F;" vertex="1" parent="1">
+          <mxGeometry x="630" y="110" width="116" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Desktop Hero Left -->
+        <mxCell id="desk_hero_l" value="&lt;b&gt;Judul Utama: Rumah Aman, Bebas TBC&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;Statistik: &amp;gt;= 2 Minggu &amp;amp; 5 Pilar Pencegahan&lt;br&gt;Marquee Logo: Kemenkes RI, WHO, Puskesmas, ITG&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1;verticalAlign=top;spacingTop=16;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="54" y="148" width="350" height="162" as="geometry" />
+        </mxCell>
+        <mxCell id="desk_cta" value="&lt;b&gt;Tombol: Mulai Tur Rumah 3D -&amp;gt;&lt;/b&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#01EA75;strokeColor=#009E4F;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="74" y="264" width="210" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- Desktop Hero Right -->
+        <mxCell id="desk_hero_r" value="&lt;b&gt;Panel Pratinjau Animasi&lt;/b&gt;&lt;br&gt;Simulasi 5 Pilar Rumah Sehat&lt;br&gt;+ Indikator Status Udara (%)" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F4F5FB;strokeColor=#64748B;strokeWidth=1;fontFamily=Helvetica;fontSize=11;fontColor=#334155;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="418" y="148" width="338" height="162" as="geometry" />
+        </mxCell>
+
+        <!-- Desktop 4 Section Cards -->
+        <mxCell id="desk_s1" value="&lt;b&gt;Perbandingan&lt;/b&gt;&lt;br&gt;5 Tab Pilar Rumah" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1;fontFamily=Helvetica;fontSize=11;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="54" y="324" width="168" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="desk_s2" value="&lt;b&gt;Mitos vs Fakta&lt;/b&gt;&lt;br&gt;6 Kuis Tebak-Jawab" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ECFDF3;strokeColor=#009E4F;strokeWidth=1;fontFamily=Helvetica;fontSize=11;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="232" y="324" width="168" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="desk_s3" value="&lt;b&gt;Cek Rumah&lt;/b&gt;&lt;br&gt;7 Pertanyaan Mandiri" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1;fontFamily=Helvetica;fontSize=11;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="410" y="324" width="168" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="desk_s4" value="&lt;b&gt;Pojok Video&lt;/b&gt;&lt;br&gt;1080p MP4 + CC ID" style="rounded=1;arcSize=12;whiteSpace=wrap;html=1;fillColor=#ECFDF3;strokeColor=#009E4F;strokeWidth=1;fontFamily=Helvetica;fontSize=11;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="588" y="324" width="168" height="90" as="geometry" />
+        </mxCell>
+
+        <!-- Android Frame (Right) -->
+        <mxCell id="mob_frame" value="&lt;b&gt;Android (390px) - Beranda&lt;/b&gt;" style="swimlane;startSize=28;rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F8FAFC;swimlaneFillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=2;fontFamily=Helvetica;fontSize=11;fontColor=#475569;" vertex="1" parent="1">
+          <mxGeometry x="800" y="68" width="280" height="360" as="geometry" />
+        </mxCell>
+        <mxCell id="mob_nav" value="&lt;b&gt;Logo&lt;/b&gt; &amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp; &lt;font color=&quot;#009E4F&quot;&gt;&lt;b&gt;[ID/SU] [Audio] [=]&lt;/b&gt;&lt;/font&gt;" style="rounded=1;arcSize=18;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1;fontFamily=Helvetica;fontSize=10;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="814" y="106" width="252" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="mob_hero" value="&lt;b&gt;Judul &amp;amp; 2 Statistik Kunci&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;Logo Rujukan Resmi&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#64748B;strokeWidth=1;verticalAlign=top;spacingTop=10;fontFamily=Helvetica;fontSize=11;fontColor=#1E293B;" vertex="1" parent="1">
+          <mxGeometry x="814" y="146" width="252" height="104" as="geometry" />
+        </mxCell>
+        <mxCell id="mob_cta" value="&lt;b&gt;Mulai Tur Rumah 3D -&amp;gt;&lt;/b&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#01EA75;strokeColor=#009E4F;strokeWidth=1.5;fontFamily=Helvetica;fontSize=10;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="844" y="210" width="192" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="mob_b1" value="&lt;b&gt;Pratinjau 5 Pilar (1 Kolom)&lt;/b&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F4F5FB;strokeColor=#64748B;strokeWidth=1;fontFamily=Helvetica;fontSize=10;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="814" y="260" width="252" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="mob_b2" value="&lt;b&gt;Perbandingan / Mitos / Cek Rumah&lt;/b&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F4F5FB;strokeColor=#64748B;strokeWidth=1;fontFamily=Helvetica;fontSize=10;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="814" y="314" width="252" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="mob_b3" value="&lt;b&gt;Pojok Video, FAQ &amp;amp; Footer Sumber&lt;/b&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F4F5FB;strokeColor=#64748B;strokeWidth=1;fontFamily=Helvetica;fontSize=10;fontColor=#334155;" vertex="1" parent="1">
+          <mxGeometry x="814" y="368" width="252" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- ================================================================== -->
+        <!-- SECTION 2: MODE TUR RUMAH 3D INTERAKTIF                             -->
+        <!-- ================================================================== -->
+        <mxCell id="sec2_title" value="&lt;b&gt;2. Wireframe Mode Tur Rumah 3D Interaktif (Full-Viewport POV &amp;amp; Eksplorasi Bebas)&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=15;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="40" y="454" width="780" height="28" as="geometry" />
+        </mxCell>
+
+        <mxCell id="t3d_stage" value="" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#131632;strokeColor=#00172F;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="490" width="1040" height="330" as="geometry" />
+        </mxCell>
+        <!-- Top Floating Pills -->
+        <mxCell id="t3d_logo" value="&lt;b&gt;Logo Rumah Sehat&lt;/b&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontFamily=Helvetica;fontSize=11;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="60" y="506" width="175" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="t3d_util" value="&lt;b&gt;[ID/SU]  |  [Audio]  |  [&amp;lt;- Beranda]&lt;/b&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontFamily=Helvetica;fontSize=11;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="815" y="506" width="245" height="34" as="geometry" />
+        </mxCell>
+
+        <!-- Left & Right Arrows -->
+        <mxCell id="t3d_prev" value="&lt;b&gt;&amp;lt;&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontFamily=Helvetica;fontSize=16;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="60" y="636" width="38" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="t3d_next" value="&lt;b&gt;&amp;gt;&lt;/b&gt;" style="ellipse;whiteSpace=wrap;html=1;fillColor=#01EA75;strokeColor=#009E4F;fontFamily=Helvetica;fontSize=16;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="1022" y="636" width="38" height="38" as="geometry" />
+        </mxCell>
+
+        <!-- Center 3D House Canvas Block -->
+        <mxCell id="t3d_canvas" value="&lt;b&gt;KANVAS DIORAMA RUMAH 3D PROSEDURAL (Three.js)&lt;/b&gt;&lt;br&gt;&lt;br&gt;Jendela Berengsel | Tirai &amp;amp; Sinar Matahari | Ruang Tamu (Droplet)&lt;br&gt;Kamar Tidur (Bebas Asap Rokok) | Ruang Keluarga (Anti-Stigma)&lt;br&gt;(Langkah 8: OrbitControls Putar/Zoom Terbatas + 5 Pin Ruangan)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#242A4C;strokeColor=#64748B;strokeWidth=1.5;dashed=1;fontFamily=Helvetica;fontSize=12;fontColor=#F8FAFC;spacing=10;" vertex="1" parent="1">
+          <mxGeometry x="116" y="558" width="580" height="190" as="geometry" />
+        </mxCell>
+
+        <!-- POV Dialogue Bubble -->
+        <mxCell id="t3d_bubble" value="&lt;b&gt;Gelembung Dialog POV&lt;/b&gt;&lt;br&gt;Menjelaskan objek 3D secara langsung&lt;br&gt;(Kondisi Sebelum / Sesudah Solusi)&lt;br&gt;+ Tombol &lt;b&gt;[Perbaiki -&amp;gt;]&lt;/b&gt;" style="rounded=1;arcSize=16;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#01EA75;strokeWidth=2;fontFamily=Helvetica;fontSize=11;fontColor=#00172F;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="740" y="594" width="262" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="t3d_arrow_b" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#01EA75;strokeWidth=2;endArrow=block;endFill=1;" edge="1" parent="1" source="t3d_bubble" target="t3d_canvas">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Bottom HUD Row -->
+        <mxCell id="t3d_meter" value="&lt;b&gt;Meteran Rumah Sehat&lt;/b&gt;&lt;br&gt;Skor 0% - 100% (5 Bar Pilar)" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontFamily=Helvetica;fontSize=10.5;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="60" y="762" width="205" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="t3d_steps" value="&lt;b&gt;Indikator Langkah:  &#9679; &#9675; &#9675; &#9675; &#9675; &#9675; &#9675; &#9675;  (1 / 8)&lt;/b&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#CBD5E1;fontFamily=Helvetica;fontSize=11;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="380" y="768" width="320" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="t3d_actions" value="&lt;b&gt;[Terapkan Solusi]  |  [Narasi Audio]&lt;/b&gt;" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#01EA75;strokeColor=#009E4F;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="805" y="768" width="255" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- ================================================================== -->
+        <!-- SECTION 3: HALAMAN MATERI TBC TERPISAH (1 SECTION TUNGGAL)          -->
+        <!-- ================================================================== -->
+        <mxCell id="sec3_title" value="&lt;b&gt;3. Wireframe Halaman Materi TBC Terpisah (1 Section Editorial Tanpa Bento Box)&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;fontFamily=Helvetica;fontSize=15;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="40" y="846" width="780" height="28" as="geometry" />
+        </mxCell>
+
+        <mxCell id="mat_frame" value="" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1E293B;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="40" y="882" width="1040" height="324" as="geometry" />
+        </mxCell>
+        <!-- Centered Single-Column Header -->
+        <mxCell id="mat_header" value="&lt;b&gt;Tombol [&amp;lt;- Kembali ke Beranda]  |  Judul Halaman Materi TBC&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:11px;&quot;&gt;Pil Lompat Cepat:  [01 Gejala Dini &amp;amp; Rujukan]   [02 Cara Penularan &amp;amp; Etika Batuk]&lt;/font&gt;" style="rounded=1;arcSize=14;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1;fontFamily=Helvetica;fontSize=11.5;fontColor=#00172F;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="130" y="898" width="860" height="58" as="geometry" />
+        </mxCell>
+
+        <!-- Materi 01 Block -->
+        <mxCell id="mat_1" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="130" y="970" width="415" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="mat_1_t" value="&lt;b&gt;Materi 01: 4 Tanda Awal TBC Sejak Dini&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="144" y="978" width="380" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="mat_1_v" value="&lt;b&gt;[ Play ]&lt;/b&gt;&lt;br&gt;Pemutar Video Animasi Karakter 01 (16:9, 1080p MP4)&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;Tombol Play Putih Solid, Kontrol Tanpa Border &amp;amp; Layar Penuh&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ECFDF3;strokeColor=#009E4F;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#00172F;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="144" y="1008" width="387" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="mat_1_b" value="&lt;b&gt;Alur Bacaan 1 Kolom Lurus (Tanpa Bento):&lt;/b&gt;&lt;br&gt;Pengantar -&amp;gt; 4 Tanda Awal -&amp;gt; Langkah Tindakan -&amp;gt; Catatan Puskesmas" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#334155;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="144" y="1104" width="387" height="72" as="geometry" />
+        </mxCell>
+
+        <!-- Materi 02 Block -->
+        <mxCell id="mat_2" value="" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#334155;strokeWidth=1.5;" vertex="1" parent="1">
+          <mxGeometry x="575" y="970" width="415" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="mat_2_t" value="&lt;b&gt;Materi 02: 4 Langkah Etika Batuk di Rumah&lt;/b&gt;" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;fontFamily=Helvetica;fontSize=12;fontColor=#00172F;" vertex="1" parent="1">
+          <mxGeometry x="589" y="978" width="380" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="mat_2_v" value="&lt;b&gt;[ Play ]&lt;/b&gt;&lt;br&gt;Pemutar Video Animasi Karakter 02 (16:9, 1080p MP4)&lt;br&gt;&lt;font style=&quot;font-size:10px;&quot;&gt;Tombol Play Putih Solid, Kontrol Tanpa Border &amp;amp; Layar Penuh&lt;/font&gt;" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#ECFDF3;strokeColor=#009E4F;strokeWidth=1.5;fontFamily=Helvetica;fontSize=11;fontColor=#00172F;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="589" y="1008" width="387" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="mat_2_b" value="&lt;b&gt;Alur Bacaan 1 Kolom Lurus (Tanpa Bento):&lt;/b&gt;&lt;br&gt;Pengantar -&amp;gt; 4 Langkah -&amp;gt; Perbandingan -&amp;gt; Aktivitas Aman &amp;amp; CTA" style="rounded=1;arcSize=10;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#94A3B8;strokeWidth=1;fontFamily=Helvetica;fontSize=10.5;fontColor=#334155;spacing=4;" vertex="1" parent="1">
+          <mxGeometry x="589" y="1104" width="387" height="72" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

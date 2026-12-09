@@ -1,0 +1,1131 @@
+{
+  "language_code": "ind",
+  "segments": [
+    {
+      "text": "Tahukah kamu, udara pengap di rumah bisa mempermudah penularan TBC? Pencegahan sebenarnya bisa dimulai dari tiga langkah sederhana. Pertama, buka jendela dan tirai setiap pagi. Biarkan udara segar mengalir lewat ventilasi silang dan sinar matahari masuk membantu melemahkan kuman TBC. Kedua, terapkan etika batuk yang benar. Tutup mulut dengan lengan atas atau tisu saat batuk dan bersin. Pakai masker saat bergejala, lalu cuci tangan. Jaga juga rumah tetap bebas asap rokok. Ketiga, kenali gejalanya dan dukung tanpa stigma. TBC bukan kutukan dan tidak menular lewat jabat tangan. Jika batuk berdahak dua minggu atau lebih, segera periksa gratis ke puskesmas terdekat. Dengan berobat teratur, TBC bisa sembuh total. Rumah sehat, keluarga bebas TBC.",
+      "start_time": 0.08,
+      "end_time": 55.24,
+      "speaker": {
+        "id": "speaker_0",
+        "name": "Speaker 0"
+      },
+      "words": [
+        {
+          "text": "Tahukah",
+          "start_time": 0.08,
+          "end_time": 0.44
+        },
+        {
+          "text": " ",
+          "start_time": 0.44,
+          "end_time": 0.48
+        },
+        {
+          "text": "kamu,",
+          "start_time": 0.48,
+          "end_time": 0.84
+        },
+        {
+          "text": " ",
+          "start_time": 0.84,
+          "end_time": 1.14
+        },
+        {
+          "text": "udara",
+          "start_time": 1.14,
+          "end_time": 1.4
+        },
+        {
+          "text": " ",
+          "start_time": 1.4,
+          "end_time": 1.48
+        },
+        {
+          "text": "pengap",
+          "start_time": 1.48,
+          "end_time": 1.74
+        },
+        {
+          "text": " ",
+          "start_time": 1.74,
+          "end_time": 1.78
+        },
+        {
+          "text": "di",
+          "start_time": 1.78,
+          "end_time": 1.86
+        },
+        {
+          "text": " ",
+          "start_time": 1.86,
+          "end_time": 1.92
+        },
+        {
+          "text": "rumah",
+          "start_time": 1.92,
+          "end_time": 2.3
+        },
+        {
+          "text": " ",
+          "start_time": 2.3,
+          "end_time": 2.36
+        },
+        {
+          "text": "bisa",
+          "start_time": 2.36,
+          "end_time": 2.56
+        },
+        {
+          "text": " ",
+          "start_time": 2.56,
+          "end_time": 2.6
+        },
+        {
+          "text": "mempermudah",
+          "start_time": 2.6,
+          "end_time": 3.22
+        },
+        {
+          "text": " ",
+          "start_time": 3.22,
+          "end_time": 3.28
+        },
+        {
+          "text": "penularan",
+          "start_time": 3.28,
+          "end_time": 3.74
+        },
+        {
+          "text": " ",
+          "start_time": 3.74,
+          "end_time": 3.78
+        },
+        {
+          "text": "TBC?",
+          "start_time": 3.78,
+          "end_time": 4.28
+        },
+        {
+          "text": " ",
+          "start_time": 4.28,
+          "end_time": 5.06
+        },
+        {
+          "text": "Pencegahan",
+          "start_time": 5.06,
+          "end_time": 5.7
+        },
+        {
+          "text": " ",
+          "start_time": 5.7,
+          "end_time": 5.74
+        },
+        {
+          "text": "sebenarnya",
+          "start_time": 5.74,
+          "end_time": 6.2
+        },
+        {
+          "text": " ",
+          "start_time": 6.2,
+          "end_time": 6.24
+        },
+        {
+          "text": "bisa",
+          "start_time": 6.24,
+          "end_time": 6.42
+        },
+        {
+          "text": " ",
+          "start_time": 6.42,
+          "end_time": 6.46
+        },
+        {
+          "text": "dimulai",
+          "start_time": 6.46,
+          "end_time": 6.9
+        },
+        {
+          "text": " ",
+          "start_time": 6.9,
+          "end_time": 6.96
+        },
+        {
+          "text": "dari",
+          "start_time": 6.96,
+          "end_time": 7.16
+        },
+        {
+          "text": " ",
+          "start_time": 7.16,
+          "end_time": 7.24
+        },
+        {
+          "text": "tiga",
+          "start_time": 7.26,
+          "end_time": 7.54
+        },
+        {
+          "text": " ",
+          "start_time": 7.54,
+          "end_time": 7.6
+        },
+        {
+          "text": "langkah",
+          "start_time": 7.6,
+          "end_time": 7.86
+        },
+        {
+          "text": " ",
+          "start_time": 7.86,
+          "end_time": 7.9
+        },
+        {
+          "text": "sederhana.",
+          "start_time": 7.9,
+          "end_time": 8.54
+        },
+        {
+          "text": " ",
+          "start_time": 8.54,
+          "end_time": 9.12
+        },
+        {
+          "text": "Pertama,",
+          "start_time": 9.12,
+          "end_time": 9.64
+        },
+        {
+          "text": " ",
+          "start_time": 9.64,
+          "end_time": 10.12
+        },
+        {
+          "text": "buka",
+          "start_time": 10.12,
+          "end_time": 10.38
+        },
+        {
+          "text": " ",
+          "start_time": 10.38,
+          "end_time": 10.44
+        },
+        {
+          "text": "jendela",
+          "start_time": 10.44,
+          "end_time": 10.86
+        },
+        {
+          "text": " ",
+          "start_time": 10.86,
+          "end_time": 10.9
+        },
+        {
+          "text": "dan",
+          "start_time": 10.9,
+          "end_time": 11.06
+        },
+        {
+          "text": " ",
+          "start_time": 11.06,
+          "end_time": 11.12
+        },
+        {
+          "text": "tirai",
+          "start_time": 11.12,
+          "end_time": 11.46
+        },
+        {
+          "text": " ",
+          "start_time": 11.46,
+          "end_time": 11.52
+        },
+        {
+          "text": "setiap",
+          "start_time": 11.52,
+          "end_time": 11.96
+        },
+        {
+          "text": " ",
+          "start_time": 11.96,
+          "end_time": 12.02
+        },
+        {
+          "text": "pagi.",
+          "start_time": 12.02,
+          "end_time": 12.38
+        },
+        {
+          "text": " ",
+          "start_time": 12.38,
+          "end_time": 13.08
+        },
+        {
+          "text": "Biarkan",
+          "start_time": 13.08,
+          "end_time": 13.54
+        },
+        {
+          "text": " ",
+          "start_time": 13.54,
+          "end_time": 13.6
+        },
+        {
+          "text": "udara",
+          "start_time": 13.6,
+          "end_time": 13.84
+        },
+        {
+          "text": " ",
+          "start_time": 13.84,
+          "end_time": 13.88
+        },
+        {
+          "text": "segar",
+          "start_time": 13.88,
+          "end_time": 14.18
+        },
+        {
+          "text": " ",
+          "start_time": 14.18,
+          "end_time": 14.24
+        },
+        {
+          "text": "mengalir",
+          "start_time": 14.24,
+          "end_time": 14.84
+        },
+        {
+          "text": " ",
+          "start_time": 14.84,
+          "end_time": 14.9
+        },
+        {
+          "text": "lewat",
+          "start_time": 14.9,
+          "end_time": 15.14
+        },
+        {
+          "text": " ",
+          "start_time": 15.14,
+          "end_time": 15.18
+        },
+        {
+          "text": "ventilasi",
+          "start_time": 15.18,
+          "end_time": 15.68
+        },
+        {
+          "text": " ",
+          "start_time": 15.68,
+          "end_time": 15.74
+        },
+        {
+          "text": "silang",
+          "start_time": 15.74,
+          "end_time": 16.16
+        },
+        {
+          "text": " ",
+          "start_time": 16.16,
+          "end_time": 16.5
+        },
+        {
+          "text": "dan",
+          "start_time": 16.5,
+          "end_time": 16.64
+        },
+        {
+          "text": " ",
+          "start_time": 16.64,
+          "end_time": 16.7
+        },
+        {
+          "text": "sinar",
+          "start_time": 16.7,
+          "end_time": 16.94
+        },
+        {
+          "text": " ",
+          "start_time": 16.94,
+          "end_time": 16.98
+        },
+        {
+          "text": "matahari",
+          "start_time": 16.98,
+          "end_time": 17.4
+        },
+        {
+          "text": " ",
+          "start_time": 17.4,
+          "end_time": 17.46
+        },
+        {
+          "text": "masuk",
+          "start_time": 17.46,
+          "end_time": 17.98
+        },
+        {
+          "text": " ",
+          "start_time": 17.98,
+          "end_time": 18.04
+        },
+        {
+          "text": "membantu",
+          "start_time": 18.04,
+          "end_time": 18.56
+        },
+        {
+          "text": " ",
+          "start_time": 18.56,
+          "end_time": 18.62
+        },
+        {
+          "text": "melemahkan",
+          "start_time": 18.62,
+          "end_time": 19.16
+        },
+        {
+          "text": " ",
+          "start_time": 19.16,
+          "end_time": 19.22
+        },
+        {
+          "text": "kuman",
+          "start_time": 19.22,
+          "end_time": 19.46
+        },
+        {
+          "text": " ",
+          "start_time": 19.46,
+          "end_time": 19.52
+        },
+        {
+          "text": "TBC.",
+          "start_time": 19.52,
+          "end_time": 20.04
+        },
+        {
+          "text": " ",
+          "start_time": 20.04,
+          "end_time": 20.72
+        },
+        {
+          "text": "Kedua,",
+          "start_time": 20.72,
+          "end_time": 21.18
+        },
+        {
+          "text": " ",
+          "start_time": 21.18,
+          "end_time": 21.62
+        },
+        {
+          "text": "terapkan",
+          "start_time": 21.62,
+          "end_time": 22.08
+        },
+        {
+          "text": " ",
+          "start_time": 22.08,
+          "end_time": 22.16
+        },
+        {
+          "text": "etika",
+          "start_time": 22.16,
+          "end_time": 22.44
+        },
+        {
+          "text": " ",
+          "start_time": 22.44,
+          "end_time": 22.5
+        },
+        {
+          "text": "batuk",
+          "start_time": 22.5,
+          "end_time": 22.82
+        },
+        {
+          "text": " ",
+          "start_time": 22.82,
+          "end_time": 22.86
+        },
+        {
+          "text": "yang",
+          "start_time": 22.86,
+          "end_time": 22.98
+        },
+        {
+          "text": " ",
+          "start_time": 22.98,
+          "end_time": 23.0
+        },
+        {
+          "text": "benar.",
+          "start_time": 23.0,
+          "end_time": 23.42
+        },
+        {
+          "text": " ",
+          "start_time": 23.42,
+          "end_time": 23.84
+        },
+        {
+          "text": "Tutup",
+          "start_time": 23.84,
+          "end_time": 24.12
+        },
+        {
+          "text": " ",
+          "start_time": 24.12,
+          "end_time": 24.18
+        },
+        {
+          "text": "mulut",
+          "start_time": 24.18,
+          "end_time": 24.46
+        },
+        {
+          "text": " ",
+          "start_time": 24.46,
+          "end_time": 24.5
+        },
+        {
+          "text": "dengan",
+          "start_time": 24.5,
+          "end_time": 24.72
+        },
+        {
+          "text": " ",
+          "start_time": 24.72,
+          "end_time": 24.76
+        },
+        {
+          "text": "lengan",
+          "start_time": 24.76,
+          "end_time": 25.0
+        },
+        {
+          "text": " ",
+          "start_time": 25.0,
+          "end_time": 25.1
+        },
+        {
+          "text": "atas",
+          "start_time": 25.1,
+          "end_time": 25.52
+        },
+        {
+          "text": " ",
+          "start_time": 25.52,
+          "end_time": 25.6
+        },
+        {
+          "text": "atau",
+          "start_time": 25.6,
+          "end_time": 25.8
+        },
+        {
+          "text": " ",
+          "start_time": 25.8,
+          "end_time": 25.86
+        },
+        {
+          "text": "tisu",
+          "start_time": 25.86,
+          "end_time": 26.24
+        },
+        {
+          "text": " ",
+          "start_time": 26.24,
+          "end_time": 26.3
+        },
+        {
+          "text": "saat",
+          "start_time": 26.3,
+          "end_time": 26.54
+        },
+        {
+          "text": " ",
+          "start_time": 26.54,
+          "end_time": 26.58
+        },
+        {
+          "text": "batuk",
+          "start_time": 26.58,
+          "end_time": 26.88
+        },
+        {
+          "text": " ",
+          "start_time": 26.88,
+          "end_time": 26.92
+        },
+        {
+          "text": "dan",
+          "start_time": 26.92,
+          "end_time": 27.06
+        },
+        {
+          "text": " ",
+          "start_time": 27.06,
+          "end_time": 27.1
+        },
+        {
+          "text": "bersin.",
+          "start_time": 27.1,
+          "end_time": 27.56
+        },
+        {
+          "text": " ",
+          "start_time": 27.56,
+          "end_time": 28.0
+        },
+        {
+          "text": "Pakai",
+          "start_time": 28.0,
+          "end_time": 28.24
+        },
+        {
+          "text": " ",
+          "start_time": 28.24,
+          "end_time": 28.3
+        },
+        {
+          "text": "masker",
+          "start_time": 28.3,
+          "end_time": 28.74
+        },
+        {
+          "text": " ",
+          "start_time": 28.74,
+          "end_time": 28.82
+        },
+        {
+          "text": "saat",
+          "start_time": 28.82,
+          "end_time": 29.02
+        },
+        {
+          "text": " ",
+          "start_time": 29.02,
+          "end_time": 29.04
+        },
+        {
+          "text": "bergejala,",
+          "start_time": 29.04,
+          "end_time": 29.68
+        },
+        {
+          "text": " ",
+          "start_time": 29.68,
+          "end_time": 30.14
+        },
+        {
+          "text": "lalu",
+          "start_time": 30.14,
+          "end_time": 30.58
+        },
+        {
+          "text": " ",
+          "start_time": 30.58,
+          "end_time": 30.66
+        },
+        {
+          "text": "cuci",
+          "start_time": 30.66,
+          "end_time": 30.9
+        },
+        {
+          "text": " ",
+          "start_time": 30.9,
+          "end_time": 30.94
+        },
+        {
+          "text": "tangan.",
+          "start_time": 30.94,
+          "end_time": 31.36
+        },
+        {
+          "text": " ",
+          "start_time": 31.36,
+          "end_time": 31.88
+        },
+        {
+          "text": "Jaga",
+          "start_time": 31.88,
+          "end_time": 32.119
+        },
+        {
+          "text": " ",
+          "start_time": 32.119,
+          "end_time": 32.18
+        },
+        {
+          "text": "juga",
+          "start_time": 32.18,
+          "end_time": 32.439
+        },
+        {
+          "text": " ",
+          "start_time": 32.439,
+          "end_time": 32.5
+        },
+        {
+          "text": "rumah",
+          "start_time": 32.5,
+          "end_time": 32.78
+        },
+        {
+          "text": " ",
+          "start_time": 32.78,
+          "end_time": 32.82
+        },
+        {
+          "text": "tetap",
+          "start_time": 32.82,
+          "end_time": 33.14
+        },
+        {
+          "text": " ",
+          "start_time": 33.14,
+          "end_time": 33.2
+        },
+        {
+          "text": "bebas",
+          "start_time": 33.2,
+          "end_time": 33.6
+        },
+        {
+          "text": " ",
+          "start_time": 33.6,
+          "end_time": 33.68
+        },
+        {
+          "text": "asap",
+          "start_time": 33.68,
+          "end_time": 33.9
+        },
+        {
+          "text": " ",
+          "start_time": 33.9,
+          "end_time": 33.94
+        },
+        {
+          "text": "rokok.",
+          "start_time": 33.94,
+          "end_time": 34.34
+        },
+        {
+          "text": " ",
+          "start_time": 34.34,
+          "end_time": 34.78
+        },
+        {
+          "text": "Ketiga,",
+          "start_time": 34.78,
+          "end_time": 35.28
+        },
+        {
+          "text": " ",
+          "start_time": 35.28,
+          "end_time": 35.76
+        },
+        {
+          "text": "kenali",
+          "start_time": 35.76,
+          "end_time": 36.16
+        },
+        {
+          "text": " ",
+          "start_time": 36.16,
+          "end_time": 36.2
+        },
+        {
+          "text": "gejalanya",
+          "start_time": 36.2,
+          "end_time": 36.9
+        },
+        {
+          "text": " ",
+          "start_time": 36.9,
+          "end_time": 36.96
+        },
+        {
+          "text": "dan",
+          "start_time": 36.96,
+          "end_time": 37.18
+        },
+        {
+          "text": " ",
+          "start_time": 37.18,
+          "end_time": 37.26
+        },
+        {
+          "text": "dukung",
+          "start_time": 37.26,
+          "end_time": 37.72
+        },
+        {
+          "text": " ",
+          "start_time": 37.72,
+          "end_time": 37.78
+        },
+        {
+          "text": "tanpa",
+          "start_time": 37.78,
+          "end_time": 38.14
+        },
+        {
+          "text": " ",
+          "start_time": 38.14,
+          "end_time": 38.18
+        },
+        {
+          "text": "stigma.",
+          "start_time": 38.18,
+          "end_time": 38.68
+        },
+        {
+          "text": " ",
+          "start_time": 38.68,
+          "end_time": 39.28
+        },
+        {
+          "text": "TBC",
+          "start_time": 39.28,
+          "end_time": 39.72
+        },
+        {
+          "text": " ",
+          "start_time": 39.72,
+          "end_time": 39.76
+        },
+        {
+          "text": "bukan",
+          "start_time": 39.76,
+          "end_time": 40.0
+        },
+        {
+          "text": " ",
+          "start_time": 40.0,
+          "end_time": 40.04
+        },
+        {
+          "text": "kutukan",
+          "start_time": 40.04,
+          "end_time": 40.82
+        },
+        {
+          "text": " ",
+          "start_time": 40.82,
+          "end_time": 40.9
+        },
+        {
+          "text": "dan",
+          "start_time": 40.9,
+          "end_time": 41.08
+        },
+        {
+          "text": " ",
+          "start_time": 41.08,
+          "end_time": 41.14
+        },
+        {
+          "text": "tidak",
+          "start_time": 41.14,
+          "end_time": 41.46
+        },
+        {
+          "text": " ",
+          "start_time": 41.46,
+          "end_time": 41.5
+        },
+        {
+          "text": "menular",
+          "start_time": 41.5,
+          "end_time": 41.92
+        },
+        {
+          "text": " ",
+          "start_time": 41.92,
+          "end_time": 41.96
+        },
+        {
+          "text": "lewat",
+          "start_time": 41.96,
+          "end_time": 42.18
+        },
+        {
+          "text": " ",
+          "start_time": 42.18,
+          "end_time": 42.22
+        },
+        {
+          "text": "jabat",
+          "start_time": 42.24,
+          "end_time": 42.44
+        },
+        {
+          "text": " ",
+          "start_time": 42.44,
+          "end_time": 42.5
+        },
+        {
+          "text": "tangan.",
+          "start_time": 42.5,
+          "end_time": 42.92
+        },
+        {
+          "text": " ",
+          "start_time": 42.92,
+          "end_time": 43.44
+        },
+        {
+          "text": "Jika",
+          "start_time": 43.44,
+          "end_time": 43.64
+        },
+        {
+          "text": " ",
+          "start_time": 43.64,
+          "end_time": 43.68
+        },
+        {
+          "text": "batuk",
+          "start_time": 43.68,
+          "end_time": 43.92
+        },
+        {
+          "text": " ",
+          "start_time": 43.92,
+          "end_time": 43.94
+        },
+        {
+          "text": "berdahak",
+          "start_time": 43.94,
+          "end_time": 44.4
+        },
+        {
+          "text": " ",
+          "start_time": 44.4,
+          "end_time": 44.46
+        },
+        {
+          "text": "dua",
+          "start_time": 44.46,
+          "end_time": 44.62
+        },
+        {
+          "text": " ",
+          "start_time": 44.62,
+          "end_time": 44.68
+        },
+        {
+          "text": "minggu",
+          "start_time": 44.68,
+          "end_time": 45.06
+        },
+        {
+          "text": " ",
+          "start_time": 45.06,
+          "end_time": 45.14
+        },
+        {
+          "text": "atau",
+          "start_time": 45.14,
+          "end_time": 45.3
+        },
+        {
+          "text": " ",
+          "start_time": 45.3,
+          "end_time": 45.34
+        },
+        {
+          "text": "lebih,",
+          "start_time": 45.34,
+          "end_time": 45.74
+        },
+        {
+          "text": " ",
+          "start_time": 45.74,
+          "end_time": 46.12
+        },
+        {
+          "text": "segera",
+          "start_time": 46.12,
+          "end_time": 46.5
+        },
+        {
+          "text": " ",
+          "start_time": 46.5,
+          "end_time": 46.54
+        },
+        {
+          "text": "periksa",
+          "start_time": 46.54,
+          "end_time": 46.84
+        },
+        {
+          "text": " ",
+          "start_time": 46.84,
+          "end_time": 46.9
+        },
+        {
+          "text": "gratis",
+          "start_time": 46.9,
+          "end_time": 47.32
+        },
+        {
+          "text": " ",
+          "start_time": 47.32,
+          "end_time": 47.36
+        },
+        {
+          "text": "ke",
+          "start_time": 47.36,
+          "end_time": 47.46
+        },
+        {
+          "text": " ",
+          "start_time": 47.46,
+          "end_time": 47.5
+        },
+        {
+          "text": "puskesmas",
+          "start_time": 47.5,
+          "end_time": 48.06
+        },
+        {
+          "text": " ",
+          "start_time": 48.06,
+          "end_time": 48.1
+        },
+        {
+          "text": "terdekat.",
+          "start_time": 48.1,
+          "end_time": 48.6
+        },
+        {
+          "text": " ",
+          "start_time": 48.6,
+          "end_time": 49.02
+        },
+        {
+          "text": "Dengan",
+          "start_time": 49.02,
+          "end_time": 49.26
+        },
+        {
+          "text": " ",
+          "start_time": 49.26,
+          "end_time": 49.28
+        },
+        {
+          "text": "berobat",
+          "start_time": 49.28,
+          "end_time": 49.56
+        },
+        {
+          "text": " ",
+          "start_time": 49.56,
+          "end_time": 49.62
+        },
+        {
+          "text": "teratur,",
+          "start_time": 49.62,
+          "end_time": 50.1
+        },
+        {
+          "text": " ",
+          "start_time": 50.1,
+          "end_time": 50.46
+        },
+        {
+          "text": "TBC",
+          "start_time": 50.46,
+          "end_time": 50.96
+        },
+        {
+          "text": " ",
+          "start_time": 50.96,
+          "end_time": 51.02
+        },
+        {
+          "text": "bisa",
+          "start_time": 51.02,
+          "end_time": 51.22
+        },
+        {
+          "text": " ",
+          "start_time": 51.22,
+          "end_time": 51.26
+        },
+        {
+          "text": "sembuh",
+          "start_time": 51.26,
+          "end_time": 51.56
+        },
+        {
+          "text": " ",
+          "start_time": 51.56,
+          "end_time": 51.62
+        },
+        {
+          "text": "total.",
+          "start_time": 51.62,
+          "end_time": 52.18
+        },
+        {
+          "text": " ",
+          "start_time": 52.18,
+          "end_time": 52.7
+        },
+        {
+          "text": "Rumah",
+          "start_time": 52.7,
+          "end_time": 52.94
+        },
+        {
+          "text": " ",
+          "start_time": 52.94,
+          "end_time": 53.0
+        },
+        {
+          "text": "sehat,",
+          "start_time": 53.0,
+          "end_time": 53.48
+        },
+        {
+          "text": " ",
+          "start_time": 53.48,
+          "end_time": 53.62
+        },
+        {
+          "text": "keluarga",
+          "start_time": 53.62,
+          "end_time": 54.16
+        },
+        {
+          "text": " ",
+          "start_time": 54.16,
+          "end_time": 54.28
+        },
+        {
+          "text": "bebas",
+          "start_time": 54.28,
+          "end_time": 54.66
+        },
+        {
+          "text": " ",
+          "start_time": 54.66,
+          "end_time": 54.7
+        },
+        {
+          "text": "TBC.",
+          "start_time": 54.7,
+          "end_time": 55.24
+        }
+      ]
+    }
+  ]
+}

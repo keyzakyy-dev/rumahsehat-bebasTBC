@@ -1,0 +1,626 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html,
+  body {
+    font-family: 'DM Sans', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: 'Outfit', system-ui, sans-serif;
+  }
+}
+
+/* Dynamic viewport height with fallback for mobile browser toolbars */
+.h-dvh-safe {
+  height: 100vh;
+  height: 100dvh;
+}
+
+/* Hide scrollbars cleanly for sleek horizontal touch pill strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Custom minimalist mint-slate browser scrollbar matching the site aesthetic */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: #47d88a #f4f5fb;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f4f5fb;
+}
+
+::-webkit-scrollbar-thumb {
+  background-image: linear-gradient(180deg, #8ceab9 0%, #34d382 100%);
+  background-clip: content-box;
+  border: 2px solid transparent;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-image: linear-gradient(180deg, #01ea75 0%, #00c763 100%);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-image: none;
+  background-color: #009e4f;
+}
+
+::-webkit-scrollbar-corner {
+  background: #f4f5fb;
+}
+
+.perspective-1000 {
+  perspective: 1000px;
+}
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* VIDA-inspired architectural 64x64 hairline grid background */
+.vida-grid-bg {
+  background-color: #ffffff;
+  background-image:
+    linear-gradient(to right, rgba(234, 236, 240, 0.72) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(234, 236, 240, 0.72) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* VIDA-inspired midnight navy dark grid panel */
+.vida-dark-grid {
+  background-color: #00172f;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+/* VIDA-inspired soft mint-aqua aurora banner */
+.vida-aurora-bg {
+  background:
+    radial-gradient(ellipse 48% 95% at 88% 50%, rgba(1, 234, 117, 0.24) 0%, rgba(146, 243, 212, 0.22) 38%, rgba(255, 255, 255, 0) 75%),
+    linear-gradient(95deg, #ecfdf3 0%, #f5fef9 48%, #ffffff 100%);
+}
+
+/* VIDA-inspired subtle highlighter marker */
+.vida-marker {
+  background-image: linear-gradient(
+    to bottom,
+    transparent 68%,
+    rgba(1, 234, 117, 0.45) 68%,
+    rgba(1, 234, 117, 0.45) 92%,
+    transparent 92%
+  );
+}
+
+@keyframes floatCue {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+.scroll-cue-anim {
+  animation: floatCue 1.8s ease-in-out infinite;
+}
+
+@keyframes bubblePopIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.35) translateY(8px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.06) translateY(-1px);
+  }
+  84% {
+    transform: scale(0.98) translateY(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0px);
+  }
+}
+
+.bubble-pop-in {
+  animation:
+    bubblePopIn 440ms cubic-bezier(0.34, 1.56, 0.64, 1) both,
+    bubbleIdleFloat 4.2s ease-in-out 520ms infinite;
+}
+
+@keyframes bubbleIdleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-3.5px);
+  }
+}
+
+@keyframes typingDotBounce {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  30% {
+    transform: translateY(-2.5px);
+    opacity: 1;
+  }
+}
+
+.typing-dot-1 {
+  animation: typingDotBounce 1.1s ease-in-out infinite;
+}
+.typing-dot-2 {
+  animation: typingDotBounce 1.1s ease-in-out 0.16s infinite;
+}
+.typing-dot-3 {
+  animation: typingDotBounce 1.1s ease-in-out 0.32s infinite;
+}
+
+@keyframes caretBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+.typing-caret {
+  animation: caretBlink 0.72s steps(1, end) infinite;
+}
+
+@keyframes povTitleEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pov-title-enter {
+  animation: povTitleEnter 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Animated-Film Storyboard Dialogue Bubble Surface */
+.story-dialogue-bubble {
+  background: linear-gradient(180deg, #ffffff 0%, #fffdf7 100%);
+  border: 2px solid #ffffff;
+  box-shadow:
+    0 3px 0 rgba(214, 222, 232, 0.95),
+    0 18px 38px rgba(12, 15, 36, 0.24),
+    0 4px 12px rgba(12, 15, 36, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Animated-Film Storyboard Text Box Choreography (3D Tour) */
+.story-paper-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 2px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 20px 44px rgba(15, 23, 42, 0.18),
+    0 4px 12px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 0 0 1px rgba(234, 236, 240, 0.9);
+}
+
+@keyframes storyCardSpringIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0) scale(0.93, 0.9);
+  }
+  62% {
+    opacity: 1;
+    transform: translate3d(0, -3px, 0) scale(1.012, 1.018);
+  }
+  84% {
+    transform: translate3d(0, 1px, 0) scale(0.996, 0.994);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+}
+
+.story-card-in {
+  transform-origin: center bottom;
+  animation: storyCardSpringIn 620ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes storyTagPop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.78) rotate(-2.5deg);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -2px, 0) scale(1.04) rotate(0.6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+.story-tag-pop {
+  animation: storyTagPop 540ms cubic-bezier(0.34, 1.56, 0.64, 1) 130ms both;
+}
+
+@keyframes storyLineReveal {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 108%, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.story-line-reveal {
+  animation: storyLineReveal 540ms cubic-bezier(0.22, 1, 0.36, 1) var(--line-delay, 80ms) both;
+}
+
+@keyframes storySlateFlash {
+  0% {
+    opacity: 0;
+    transform: translate3d(-50%, -14px, 0) scale(0.94);
+  }
+  16% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+  76% {
+    opacity: 1;
+    transform: translate3d(-50%, 0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -8px, 0) scale(0.97);
+  }
+}
+
+.story-slate-flash {
+  animation: storySlateFlash 2150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes storyWaveBar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.story-wave-bar {
+  transform-origin: center bottom;
+  animation: storyWaveBar 680ms ease-in-out var(--bar-delay, 0ms) infinite;
+}
+
+@keyframes storyCueBounce {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(2.5px, 0, 0);
+  }
+}
+
+.story-cue-bounce {
+  animation: storyCueBounce 1.15s ease-in-out infinite;
+}
+
+@keyframes storyFilmTitleIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 108%, 0) scale(0.96);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.story-film-title-in {
+  animation: storyFilmTitleIn 780ms cubic-bezier(0.22, 1, 0.36, 1) var(--line-delay, 100ms) both;
+}
+
+@keyframes storyFilmOverlineIn {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.34em;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: 0.22em;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes storyFilmOverlineInMobile {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.2em;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: 0.11em;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.story-film-overline-in {
+  animation: storyFilmOverlineIn 820ms cubic-bezier(0.22, 1, 0.36, 1) 40ms both;
+}
+
+@media (max-width: 639px) {
+  .story-film-overline-in {
+    animation-name: storyFilmOverlineInMobile;
+  }
+}
+
+@keyframes storyFilmRuleIn {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.story-film-rule-in {
+  animation: storyFilmRuleIn 720ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+@keyframes portalShimmer {
+  0% {
+    transform: translate3d(-100%, 0, 0);
+  }
+  100% {
+    transform: translate3d(260%, 0, 0);
+  }
+}
+
+.portal-shimmer-bar {
+  animation: portalShimmer 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes vidaMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.vida-marquee-mask {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000000 10%,
+    #000000 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000000 10%,
+    #000000 90%,
+    transparent 100%
+  );
+}
+
+.vida-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: vidaMarquee 34s linear infinite;
+}
+
+.vida-marquee-mask:hover .vida-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vida-marquee-track {
+    animation: none;
+  }
+}
+
+/* VIDA-inspired choreographed scroll-reveal & entrance animations (leisurely pace while scrolling) */
+.vida-reveal {
+  opacity: 0;
+  transition-property: opacity, transform;
+  transition-duration: 1250ms, 1400ms;
+  transition-timing-function: cubic-bezier(0.25, 0.85, 0.35, 1);
+  transition-delay: var(--rv-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+.vida-reveal-up {
+  transform: translate3d(0, 42px, 0);
+}
+
+.vida-reveal-left {
+  transform: translate3d(-44px, 0, 0);
+}
+
+.vida-reveal-right {
+  transform: translate3d(44px, 0, 0);
+}
+
+@media (max-width: 767px) {
+  .vida-reveal-left {
+    transform: translate3d(-20px, 0, 0);
+  }
+  .vida-reveal-right {
+    transform: translate3d(20px, 0, 0);
+  }
+}
+
+.vida-reveal-scale {
+  transform: translate3d(0, 32px, 0) scale(0.94);
+}
+
+.vida-reveal.is-inview {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+@keyframes vidaHeroEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.vida-hero-in {
+  animation: vidaHeroEnter 1250ms cubic-bezier(0.25, 0.85, 0.35, 1) var(--hero-delay, 0ms) both;
+}
+
+@keyframes vidaPanelIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.vida-panel-in {
+  animation: vidaPanelIn 560ms cubic-bezier(0.25, 0.85, 0.35, 1) both;
+}
+
+@keyframes vidaFloatSlow {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+.vida-float-slow {
+  animation: vidaFloatSlow 9s ease-in-out infinite;
+}
+
+@keyframes vidaMockupFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -7px, 0);
+  }
+}
+
+.vida-mockup-float {
+  animation: vidaMockupFloat 7.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes vidaMockupItemIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.vida-mockup-item-in {
+  animation: vidaMockupItemIn 820ms cubic-bezier(0.25, 0.85, 0.35, 1) var(--item-delay, 0ms) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vida-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .vida-hero-in,
+  .vida-panel-in,
+  .vida-float-slow,
+  .vida-mockup-float,
+  .vida-mockup-item-in,
+  .story-card-in,
+  .story-tag-pop,
+  .story-line-reveal,
+  .story-wave-bar,
+  .story-cue-bounce,
+  .story-film-title-in,
+  .story-film-overline-in,
+  .story-film-rule-in {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+  .story-slate-flash {
+    display: none !important;
+  }
+}
+
+/* Hide native HTML5 video cue overlay so only the custom styled subtitle bar renders */
+video.custom-subtitles::cue {
+  color: transparent !important;
+  background: transparent !important;
+  text-shadow: none !important;
+  opacity: 0 !important;
+}
+
+@media print {
+  #act-scrollytelling,
+  header,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}
