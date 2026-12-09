@@ -7,7 +7,7 @@ function makeCanvas(w, h) {
   return c
 }
 
-function configureTex(canvas, repeatX = 1, repeatY = 1, isColor = true) {
+function configureTex(canvas, repeatX = 1, repeatY = 1, isColor = true, anisotropy = 4) {
   const tex = new THREE.CanvasTexture(canvas)
   tex.wrapS = THREE.RepeatWrapping
   tex.wrapT = THREE.RepeatWrapping
@@ -15,12 +15,13 @@ function configureTex(canvas, repeatX = 1, repeatY = 1, isColor = true) {
   if (isColor) {
     tex.colorSpace = THREE.SRGBColorSpace
   }
-  tex.anisotropy = 4
+  tex.anisotropy = anisotropy
   tex.needsUpdate = true
   return tex
 }
 
-export function createProceduralTextures() {
+export function createProceduralTextures({ isMobile = false } = {}) {
+  const aniso = isMobile ? 1 : 4
   // 1. Ceramic Floor Tiles (Cream ivory with subtle warm marble grain & clean grout)
   const tileC = makeCanvas(256, 256)
   const tctx = tileC.getContext('2d')
@@ -41,7 +42,7 @@ export function createProceduralTextures() {
   tctx.strokeRect(130, 2, 124, 124)
   tctx.strokeRect(2, 130, 124, 124)
   tctx.strokeRect(130, 130, 124, 124)
-  const ceramicTile = configureTex(tileC, 4.5, 3.8)
+  const ceramicTile = configureTex(tileC, 4.5, 3.8, true, aniso)
 
   // 2. Warm Teak Wood Grain (Kayu Jati)
   const woodC = makeCanvas(256, 256)
@@ -56,7 +57,7 @@ export function createProceduralTextures() {
     wctx.fillStyle = 'rgba(220, 170, 110, 0.08)'
     wctx.fillRect((y * 11 + wave) % 256, y, 60, 1)
   }
-  const woodDark = configureTex(woodC, 1.5, 1.5)
+  const woodDark = configureTex(woodC, 1.5, 1.5, true, aniso)
 
   // Lighter honey teak wood
   const woodLightC = makeCanvas(256, 256)
@@ -67,7 +68,7 @@ export function createProceduralTextures() {
     wlctx.fillStyle = y % 4 === 0 ? 'rgba(92, 52, 20, 0.2)' : 'rgba(245, 210, 165, 0.12)'
     wlctx.fillRect(0, y, 256, 2)
   }
-  const woodLight = configureTex(woodLightC, 1.5, 1.5)
+  const woodLight = configureTex(woodLightC, 1.5, 1.5, true, aniso)
 
   // 3. Indonesian Terracotta Clay Roof Tiles (Genteng Tanah Liat)
   const roofC = makeCanvas(256, 256)
@@ -94,7 +95,7 @@ export function createProceduralTextures() {
       rctx.fillRect(c * cw + 4, r * rh + 2, cw - 8, 3)
     }
   }
-  const roofTiles = configureTex(roofC, 4.5, 1.4)
+  const roofTiles = configureTex(roofC, 4.5, 1.4, true, aniso)
 
   // Roof Bump Map for 3D clay tile depth
   const roofBumpC = makeCanvas(256, 256)
@@ -111,7 +112,7 @@ export function createProceduralTextures() {
       rbctx.fillRect(c * cw, (r + 1) * rh - 4, cw, 4)
     }
   }
-  const roofBump = configureTex(roofBumpC, 4.5, 1.4, false)
+  const roofBump = configureTex(roofBumpC, 4.5, 1.4, false, aniso)
 
   // 4. Subtle Stucco Wall Plaster Texture
   const wallC = makeCanvas(256, 256)
@@ -124,7 +125,7 @@ export function createProceduralTextures() {
     pctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.22)' : 'rgba(180,168,148,0.14)'
     pctx.fillRect(x, y, 2, 2)
   }
-  const wallPlaster = configureTex(wallC, 3, 2)
+  const wallPlaster = configureTex(wallC, 3, 2, true, aniso)
 
   // 5. Woven Linen Fabric (Sofa, Curtains, Bedding, Rug)
   const fabC = makeCanvas(128, 128)
@@ -139,7 +140,7 @@ export function createProceduralTextures() {
     fctx.fillStyle = 'rgba(255,255,255,0.12)'
     fctx.fillRect(x, 0, 1, 128)
   }
-  const fabricWeave = configureTex(fabC, 4, 4, false)
+  const fabricWeave = configureTex(fabC, 4, 4, false, aniso)
 
   // 6. Natural Garden Grass Texture
   const grassC = makeCanvas(256, 256)
@@ -152,7 +153,7 @@ export function createProceduralTextures() {
     gctx.fillStyle = i % 3 === 0 ? 'rgba(134,239,172,0.24)' : i % 3 === 1 ? 'rgba(20,83,45,0.28)' : 'rgba(74,222,128,0.18)'
     gctx.fillRect(x, y, 2, 5)
   }
-  const grassTex = configureTex(grassC, 4, 4)
+  const grassTex = configureTex(grassC, 4, 4, true, aniso)
 
   // 7. Illustrated Wall Clock Face
   const clockC = makeCanvas(256, 256)
@@ -192,7 +193,7 @@ export function createProceduralTextures() {
   cctx.beginPath()
   cctx.arc(128, 128, 8, 0, Math.PI * 2)
   cctx.fill()
-  const clockFace = configureTex(clockC, 1, 1)
+  const clockFace = configureTex(clockC, 1, 1, true, aniso)
 
   // 8. Illustrated Living Room Health Poster ("RUMAH SEHAT BEBAS TBC")
   const posterC = makeCanvas(256, 320)
@@ -226,7 +227,7 @@ export function createProceduralTextures() {
   po.fillStyle = '#0F766E'
   po.font = 'bold 15px sans-serif'
   po.fillText('Buka Jendela · Etika Batuk', 128, 294)
-  const healthPoster = configureTex(posterC, 1, 1)
+  const healthPoster = configureTex(posterC, 1, 1, true, aniso)
 
   // 9. Warm Illustrated Family Portrait for Family Room Frame
   const famC = makeCanvas(256, 192)
@@ -268,7 +269,7 @@ export function createProceduralTextures() {
   fm.lineTo(128, 64)
   fm.lineTo(142, 47)
   fm.fill()
-  const familyPhoto = configureTex(famC, 1, 1)
+  const familyPhoto = configureTex(famC, 1, 1, true, aniso)
 
   return {
     ceramicTile,
@@ -283,4 +284,13 @@ export function createProceduralTextures() {
     healthPoster,
     familyPhoto,
   }
+}
+
+export function disposeProceduralTextures(texMap) {
+  if (!texMap) return
+  Object.values(texMap).forEach((tex) => {
+    if (tex && typeof tex.dispose === 'function') {
+      tex.dispose()
+    }
+  })
 }

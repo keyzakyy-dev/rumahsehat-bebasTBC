@@ -63,7 +63,7 @@ export default function Navbar({ lang, setLang, muted, setMuted, viewMode, onOpe
           className={`pointer-events-auto group flex shrink-0 items-center transition-all duration-200 hover:opacity-90 ${
             isLight
               ? 'py-1'
-              : 'rounded-full border border-[#EAECF0] bg-white/95 py-1 pl-2 pr-2.5 shadow-[0_8px_24px_rgba(16,24,40,0.12)] backdrop-blur-md sm:py-1.5 sm:pl-3 sm:pr-4'
+              : 'rounded-full border border-[#EAECF0] bg-white/95 py-1 pl-2 pr-2.5 shadow-[0_8px_24px_rgba(16,24,40,0.12)] sm:py-1.5 sm:pl-3 sm:pr-4 sm:backdrop-blur-md'
           }`}
         >
           <BrandLogo variant="light" compact={!isLight} />
@@ -100,7 +100,7 @@ export default function Navbar({ lang, setLang, muted, setMuted, viewMode, onOpe
           className={`pointer-events-auto flex shrink-0 items-center transition-all duration-300 ${
             isLight
               ? 'gap-1 sm:gap-1.5'
-              : 'gap-0.5 rounded-full border border-[#EAECF0] bg-white/95 p-0.5 shadow-[0_8px_24px_rgba(16,24,40,0.12)] backdrop-blur-md sm:gap-1.5 sm:p-1'
+              : 'gap-0.5 rounded-full border border-[#EAECF0] bg-white/95 p-0.5 shadow-[0_8px_24px_rgba(16,24,40,0.12)] sm:gap-1.5 sm:p-1 sm:backdrop-blur-md'
           }`}
         >
           <button

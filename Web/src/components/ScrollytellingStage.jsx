@@ -14,6 +14,7 @@ import {
   AlertCircle,
   Check,
   X,
+  RotateCcw,
 } from 'lucide-react'
 import HouseDiorama3D from './scene3d/HouseDiorama3D'
 import { SCROLL_STEPS, EXPLORE_FILTERS, ROOM_TOOLTIPS } from '../data/content'
@@ -68,12 +69,15 @@ export default function ScrollytellingStage({
   const [speaking, setSpeaking] = useState(false)
   const [cameraSettled, setCameraSettled] = useState(false)
   const [typedCount, setTypedCount] = useState(0)
+  const [cameraResetSeq, setCameraResetSeq] = useState(0)
   const [viewport, setViewport] = useState(() => ({
     w: typeof window !== 'undefined' ? window.innerWidth : 1280,
     h: typeof window !== 'undefined' ? window.innerHeight : 720,
   }))
 
   const isMobileViewport = viewport.w < 640
+  const isShortLandscape = viewport.h < 500 && viewport.w > viewport.h
+  const useDockedBubble = isMobileViewport || isShortLandscape
   const totalSteps = SCROLL_STEPS.length
   const currentStepData = SCROLL_STEPS[activeStep] || SCROLL_STEPS[0]
   const isExploreMode = activeStep === totalSteps - 1
@@ -85,6 +89,7 @@ export default function ScrollytellingStage({
       : null
 
   const bubbleRef = useRef(null)
+  const bubbleSizeRef = useRef({ w: 288, h: 104 })
   const bubblePosRef = useRef({ x: 0, y: 0, initialized: false })
   const onAnchorProjectRef = useRef(null)
   const skipTypingSyncRef = useRef(false)
@@ -171,6 +176,26 @@ export default function ScrollytellingStage({
     : activeStep === 0 && !entranceActive
     ? 48
     : currentStepData.fov || 46
+
+  const activeMobileCamPos = isExploreMode
+    ? exploreFilterId === 'all' || exploreFilterId === 'risk'
+      ? currentStepData.mobileCamPos
+      : undefined
+    : activeStep === 0 && !entranceActive
+    ? INTRO_PULLBACK_CAM_POS
+    : currentStepData.mobileCamPos
+  const activeMobileCamTarget = isExploreMode
+    ? exploreFilterId === 'all' || exploreFilterId === 'risk'
+      ? currentStepData.mobileCamTarget
+      : undefined
+    : currentStepData.mobileCamTarget
+  const activeMobileFov = isExploreMode
+    ? exploreFilterId === 'all' || exploreFilterId === 'risk'
+      ? currentStepData.mobileFov
+      : undefined
+    : activeStep === 0 && !entranceActive
+    ? 52
+    : currentStepData.mobileFov
 
   const fixedCount = Object.values(activeFixedMap).filter(Boolean).length
   const liveScore = Math.round((fixedCount / 5) * 100)
@@ -292,55 +317,70 @@ export default function ScrollytellingStage({
     }
   }, [activeStep, entranceActive, isExploreMode, activeVoiceoverUrl, activeNarrationText, lang, muted])
 
-  // Real-time 60fps 3D-to-2D positioning for the minimalist white POV speech bubble
+  // Measure floating speech bubble size via ResizeObserver (avoids 60fps layout thrashing in useFrame)
+  useEffect(() => {
+    if (!showPovBubble || useDockedBubble) return
+    const el = bubbleRef.current
+    if (!el) return
+    const updateSize = () => {
+      bubbleSizeRef.current = {
+        w: el.offsetWidth || 288,
+        h: el.offsetHeight || 104,
+      }
+    }
+    updateSize()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(updateSize)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [showPovBubble, useDockedBubble, activeStep, previewBefore, lang])
+
+  // Real-time 60fps 3D-to-2D positioning for desktop/tablet floating POV speech bubble
   onAnchorProjectRef.current = ({ x: ax, y: ay, width: vw, height: vh }) => {
+    if (useDockedBubble) return
     const bubbleEl = bubbleRef.current
     if (!showPovBubble || !bubbleEl || !vw || !vh) return
 
     const clamp = (val, lo, hi) => Math.max(lo, Math.min(hi, val))
-    const bw = bubbleEl.offsetWidth || 288
-    const bh = bubbleEl.offsetHeight || 104
-    const isNarrow = vw < 640
+    const bw = bubbleSizeRef.current.w
+    const bh = bubbleSizeRef.current.h
     const isShort = vh < 540
 
-    const marginX = isNarrow ? 14 : vw < 900 ? 68 : 88
+    const marginX = vw < 900 ? 68 : 88
     const minX = marginX
     const maxX = Math.max(minX, vw - bw - marginX)
-    const minY = isNarrow ? (vh < 680 ? 116 : 126) : isShort ? 68 : 144
+    const minY = isShort ? 68 : 144
     const baseMaxY = Math.max(minY, vh - bh - (isShort ? 62 : 84))
 
     const offset = currentStepData.bubbleOffset || { side: 'right', gap: 56, shiftX: 0, shiftY: 0 }
     const clampedAx = clamp(ax, 32, vw - 32)
     const clampedAy = clamp(ay, 78, vh - 56)
 
+    const gap = offset.gap || 56
+    const shiftX = offset.shiftX || 0
+    const shiftY = offset.shiftY || 0
+
     let targetBx = (vw - bw) / 2
     let targetBy = minY
 
-    if (!isNarrow) {
-      const gap = offset.gap || 56
-      const shiftX = offset.shiftX || 0
-      const shiftY = offset.shiftY || 0
-
-      if (offset.side === 'right') {
-        targetBx = clampedAx + gap + shiftX
-        targetBy = clampedAy - bh * 0.5 + shiftY
-      } else if (offset.side === 'left') {
-        targetBx = clampedAx - bw - gap + shiftX
-        targetBy = clampedAy - bh * 0.5 + shiftY
-      } else if (offset.side === 'bottom') {
-        targetBx = clampedAx - bw * 0.5 + shiftX
-        targetBy = clampedAy + gap + shiftY
-      } else {
-        targetBx = clampedAx - bw * 0.5 + shiftX
-        targetBy = clampedAy - bh - gap + shiftY
-      }
+    if (offset.side === 'right') {
+      targetBx = clampedAx + gap + shiftX
+      targetBy = clampedAy - bh * 0.5 + shiftY
+    } else if (offset.side === 'left') {
+      targetBx = clampedAx - bw - gap + shiftX
+      targetBy = clampedAy - bh * 0.5 + shiftY
+    } else if (offset.side === 'bottom') {
+      targetBx = clampedAx - bw * 0.5 + shiftX
+      targetBy = clampedAy + gap + shiftY
+    } else {
+      targetBx = clampedAx - bw * 0.5 + shiftX
+      targetBy = clampedAy - bh - gap + shiftY
     }
 
     targetBx = clamp(targetBx, minX, maxX)
     // Keep white speech bubble safely clear of the bottom-left storyboard title & action pills
-    const bottomReserve = isNarrow ? 198 : isShort ? 156 : 252
-    const effectiveMaxY =
-      isNarrow || targetBx < 480 ? Math.max(minY, vh - bh - bottomReserve) : baseMaxY
+    const bottomReserve = isShort ? 156 : 252
+    const effectiveMaxY = targetBx < 480 ? Math.max(minY, vh - bh - bottomReserve) : baseMaxY
     targetBy = clamp(targetBy, minY, effectiveMaxY)
 
     if (!bubblePosRef.current.initialized) {
@@ -427,7 +467,7 @@ export default function ScrollytellingStage({
 
   const statusCard = (
     <div
-      className={`pointer-events-auto shrink-0 min-w-[144px] rounded-xl border bg-white/95 px-2.5 py-2 shadow-[0_8px_24px_rgba(16,24,40,0.10)] backdrop-blur-md transition-colors duration-300 sm:min-w-[184px] sm:rounded-2xl sm:px-3.5 sm:py-2.5 ${
+      className={`pointer-events-auto shrink-0 min-w-[144px] rounded-xl border bg-white/95 px-2.5 py-2 shadow-[0_8px_24px_rgba(16,24,40,0.10)] transition-colors duration-300 sm:min-w-[184px] sm:rounded-2xl sm:px-3.5 sm:py-2.5 sm:backdrop-blur-md ${
         previewBefore
           ? 'border-[#FECACA]'
           : liveScore === 100
@@ -502,8 +542,13 @@ export default function ScrollytellingStage({
             initialCamPos={INTRO_PULLBACK_CAM_POS}
             camTarget={activeCamTarget}
             fov={activeFov}
+            mobileCamPos={activeMobileCamPos}
+            mobileCamTarget={activeMobileCamTarget}
+            mobileFov={activeMobileFov}
+            cameraResetSeq={cameraResetSeq}
             interactive={isExploreMode}
             anchor3D={activeAnchor3D}
+            projectAnchor={showPovBubble && !useDockedBubble}
             onAnchorProjectRef={onAnchorProjectRef}
             onCameraSettled={() => setCameraSettled(true)}
             onSceneReady={onSceneReady}
@@ -583,23 +628,25 @@ export default function ScrollytellingStage({
         </div>
       )}
 
-      {/* Sculpted Animated-Film Storybook Dialogue Bubble pointing at the 3D Object */}
+      {/* Sculpted Animated-Film Storybook Dialogue Bubble (3D-tracked on Desktop/Tablet, Cleanly Docked on Mobile/Short Landscape) */}
       {showPovBubble &&
         (() => {
           const rawCorner = currentStepData.tailCorner || 'bottom-left'
-          const corner = isMobileViewport ? rawCorner.replace('top-', 'bottom-') : rawCorner
+          const corner = useDockedBubble ? 'bottom-left' : rawCorner
           const tailClasses = {
             'bottom-left': '-left-[7px] bottom-0',
             'bottom-right': '-right-[7px] bottom-0 -scale-x-100',
             'top-left': '-left-[7px] top-0 -scale-y-100',
             'top-right': '-right-[7px] top-0 -scale-x-100 -scale-y-100',
           }[corner]
-          const originStyle = {
-            'bottom-left': 'bottom left',
-            'bottom-right': 'bottom right',
-            'top-left': 'top left',
-            'top-right': 'top right',
-          }[corner]
+          const originStyle = useDockedBubble
+            ? 'top center'
+            : {
+                'bottom-left': 'bottom left',
+                'bottom-right': 'bottom right',
+                'top-left': 'top left',
+                'top-right': 'top right',
+              }[corner]
           const tailFill = corner.startsWith('top') ? '#FFFFFF' : '#FFFDF7'
           const plaqueSideClass = corner === 'top-left' ? 'right-4' : 'left-4'
           const meta = POV_BUBBLE_META[activeStep] || POV_BUBBLE_META[1]
@@ -609,11 +656,21 @@ export default function ScrollytellingStage({
           return (
             <div
               ref={bubbleRef}
-              style={{
-                opacity: 0,
-                willChange: 'transform',
-              }}
-              className="pointer-events-auto absolute left-0 top-0 z-[25] w-[min(340px,calc(100vw-28px))] sm:w-[min(324px,calc(100vw-136px))]"
+              style={
+                useDockedBubble
+                  ? undefined
+                  : {
+                      opacity: 0,
+                      willChange: 'transform',
+                    }
+              }
+              className={
+                useDockedBubble
+                  ? isShortLandscape
+                    ? 'pointer-events-auto absolute right-3 top-[62px] z-[25] w-[min(310px,46vw)]'
+                    : 'pointer-events-auto absolute inset-x-3 top-[118px] z-[25] mx-auto w-auto max-w-[360px]'
+                  : 'pointer-events-auto absolute left-0 top-0 z-[25] w-[min(324px,calc(100vw-136px))]'
+              }
             >
               <div
                 key={`${activeStep}-${lang}-${previewBefore ? 'before' : 'after'}`}
@@ -625,7 +682,7 @@ export default function ScrollytellingStage({
                 }}
                 style={{ transformOrigin: originStyle }}
                 title={isTyping ? 'Klik untuk langsung tampilkan seluruh teks' : undefined}
-                className={`bubble-pop-in story-dialogue-bubble relative rounded-[22px] px-4 pt-4 pb-3 text-left text-[#181D27] sm:rounded-[26px] sm:px-5 sm:pt-5 sm:pb-3.5 ${
+                className={`bubble-pop-in story-dialogue-bubble relative rounded-[20px] px-3.5 pt-3.5 pb-2.5 text-left text-[#181D27] sm:rounded-[26px] sm:px-5 sm:pt-5 sm:pb-3.5 ${
                   isTyping ? 'cursor-pointer' : ''
                 }`}
               >
@@ -647,11 +704,11 @@ export default function ScrollytellingStage({
                 <div className="relative">
                   <p
                     aria-hidden="true"
-                    className="invisible select-none text-[12.5px] leading-[1.58] sm:text-[13.5px] sm:leading-[1.62]"
+                    className="invisible select-none text-[12px] leading-[1.52] sm:text-[13.5px] sm:leading-[1.62]"
                   >
                     {bubbleBodyText}
                   </p>
-                  <p className="absolute inset-0 text-[12.5px] leading-[1.58] text-[#181D27] sm:text-[13.5px] sm:leading-[1.62]">
+                  <p className="absolute inset-0 text-[12px] leading-[1.52] text-[#181D27] sm:text-[13.5px] sm:leading-[1.62]">
                     {bubbleBodyText.slice(0, typedCount)}
                     {isTyping && (
                       <span
@@ -665,7 +722,7 @@ export default function ScrollytellingStage({
                 </div>
 
                 {/* Animated-Film Dialogue Footer: Typing Dots -> Interactive Bounce Continue/Fix Cue */}
-                <div className="mt-2 flex items-center justify-between border-t border-[#EAECF0]/80 pt-2 sm:mt-2.5">
+                <div className="mt-1.5 flex items-center justify-between border-t border-[#EAECF0]/80 pt-1.5 sm:mt-2.5 sm:pt-2">
                   <span className="text-[10px] font-medium text-[#8E95A2] sm:text-[10.5px]">
                     {isTyping
                       ? speaking
@@ -728,18 +785,20 @@ export default function ScrollytellingStage({
                   )}
                 </div>
 
-                {/* Sculpted Storybook Curved Tail matching Paper Gradient */}
-                <svg
-                  className={`pointer-events-none absolute h-[20px] w-[22px] sm:h-[22px] sm:w-[24px] ${tailClasses}`}
-                  viewBox="0 0 24 22"
-                  fill="none"
-                  aria-hidden="true"
-                >
-                  <path
-                    d="M 7 0 L 7 7 C 7 14, 4.2 18.8, 0 21.6 C 5.8 21.4, 11.4 19.6, 15.6 16.8 L 24 14 L 24 0 Z"
-                    fill={tailFill}
-                  />
-                </svg>
+                {/* Sculpted Storybook Curved Tail (Desktop/Tablet floating bubble only) */}
+                {!useDockedBubble && (
+                  <svg
+                    className={`pointer-events-none absolute h-[20px] w-[22px] sm:h-[22px] sm:w-[24px] ${tailClasses}`}
+                    viewBox="0 0 24 22"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M 7 0 L 7 7 C 7 14, 4.2 18.8, 0 21.6 C 5.8 21.4, 11.4 19.6, 15.6 16.8 L 24 14 L 24 0 Z"
+                      fill={tailFill}
+                    />
+                  </svg>
+                )}
               </div>
             </div>
           )
@@ -804,14 +863,14 @@ export default function ScrollytellingStage({
                   <span className="sm:hidden">Geser putar · Cubit zoom · Tap pin</span>
                   <span className="hidden sm:inline">Geser untuk putar · Gulir untuk zoom · Klik pin</span>
                 </p>
-                <div className="story-line-reveal mt-2 sm:mt-2.5" style={{ '--line-delay': '280ms' }}>
+                <div className="story-line-reveal mt-2 flex flex-wrap items-center gap-1.5 sm:mt-2.5 sm:gap-2" style={{ '--line-delay': '280ms' }}>
                   <button
                     type="button"
                     onClick={handleNarrate}
-                    className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium shadow-[0_8px_22px_rgba(12,15,36,0.18)] backdrop-blur-md transition active:scale-[0.97] sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-[11.5px] ${
+                    className={`pointer-events-auto inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium shadow-[0_8px_22px_rgba(12,15,36,0.18)] transition active:scale-[0.97] sm:gap-2 sm:px-3.5 sm:py-1.5 sm:text-[11.5px] sm:backdrop-blur-md ${
                       speaking
                         ? 'border-[#ABEFC6] bg-[#ECFDF3] text-[#009E4F]'
-                        : 'border-white/75 bg-white/90 text-[#181D27] hover:bg-white hover:text-[#00172F]'
+                        : 'border-white/75 bg-white/95 text-[#181D27] hover:bg-white hover:text-[#00172F]'
                     }`}
                   >
                     {speaking ? (
@@ -833,6 +892,19 @@ export default function ScrollytellingStage({
                       <Volume2 className="h-3.5 w-3.5" />
                     )}
                     <span>{speaking ? 'Stop Audio' : 'Narasi Penutup'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playClickSfx(muted)
+                      setSelectedTooltip(null)
+                      setCameraResetSeq((n) => n + 1)
+                    }}
+                    title="Kembalikan kamera ke posisi awal"
+                    className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-white/95 px-2.5 py-1 text-[11px] font-medium text-[#181D27] shadow-[0_8px_22px_rgba(12,15,36,0.18)] transition hover:bg-white hover:text-[#00172F] active:scale-[0.97] sm:px-3 sm:py-1.5 sm:text-[11.5px] sm:backdrop-blur-md"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>Reset Kamera</span>
                   </button>
                 </div>
               </div>
@@ -915,10 +987,10 @@ export default function ScrollytellingStage({
                   <button
                     type="button"
                     onClick={handleNarrate}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium shadow-[0_8px_22px_rgba(12,15,36,0.2)] backdrop-blur-md transition active:scale-[0.97] sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm ${
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium shadow-[0_8px_22px_rgba(12,15,36,0.2)] transition active:scale-[0.97] sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm sm:backdrop-blur-md ${
                       speaking
                         ? 'border-[#ABEFC6] bg-[#ECFDF3] text-[#009E4F]'
-                        : 'border-white/75 bg-white/90 text-[#181D27] hover:bg-white hover:text-[#00172F]'
+                        : 'border-white/75 bg-white/95 text-[#181D27] hover:bg-white hover:text-[#00172F]'
                     }`}
                   >
                     {speaking ? (
@@ -1021,7 +1093,7 @@ export default function ScrollytellingStage({
                           className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition active:scale-[0.97] sm:px-4 ${
                             previewBefore
                               ? 'bg-[#01EA75] text-[#00172F] shadow-[0_10px_26px_rgba(1,234,117,0.34)] hover:brightness-95'
-                              : 'border border-white/80 bg-white/95 text-[#00172F] shadow-[0_8px_22px_rgba(12,15,36,0.22)] backdrop-blur-md hover:border-[#00C763] hover:text-[#009E4F]'
+                              : 'border border-white/80 bg-white/95 text-[#00172F] shadow-[0_8px_22px_rgba(12,15,36,0.22)] hover:border-[#00C763] hover:text-[#009E4F] sm:backdrop-blur-md'
                           }`}
                         >
                           {previewBefore ? (
@@ -1036,10 +1108,10 @@ export default function ScrollytellingStage({
                       <button
                         type="button"
                         onClick={handleNarrate}
-                        className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium shadow-[0_8px_22px_rgba(12,15,36,0.18)] backdrop-blur-md transition active:scale-[0.97] sm:gap-2 ${
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium shadow-[0_8px_22px_rgba(12,15,36,0.18)] transition active:scale-[0.97] sm:gap-2 sm:backdrop-blur-md ${
                           speaking
                             ? 'border-[#ABEFC6] bg-[#ECFDF3] text-[#009E4F]'
-                            : 'border-white/75 bg-white/90 text-[#181D27] hover:bg-white hover:text-[#00172F]'
+                            : 'border-white/75 bg-white/95 text-[#181D27] hover:bg-white hover:text-[#00172F]'
                         }`}
                       >
                         {speaking ? (
@@ -1073,7 +1145,7 @@ export default function ScrollytellingStage({
 
           {/* Mobile & Tablet Docked Room Tooltip Card in Explore Mode (Never clips or collides with pins/arrows) */}
           {activeMobileTooltip && (
-            <div className="vida-panel-in pointer-events-auto mx-auto w-full max-w-sm rounded-2xl border border-[#EAECF0] bg-white/95 p-3.5 text-left text-[#181D27] shadow-[0_14px_34px_rgba(12,15,36,0.28)] backdrop-blur-md sm:max-w-md sm:p-4 lg:hidden">
+            <div className="vida-panel-in pointer-events-auto mx-auto w-full max-w-sm rounded-2xl border border-[#EAECF0] bg-white/95 p-3.5 text-left text-[#181D27] shadow-[0_14px_34px_rgba(12,15,36,0.28)] sm:max-w-md sm:p-4 sm:backdrop-blur-md lg:hidden">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-[10.5px] font-normal text-[#009E4F]">
@@ -1133,10 +1205,10 @@ export default function ScrollytellingStage({
                       setExploreFilterId(f.id)
                       setSelectedTooltip(null)
                     }}
-                    className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] shadow-[0_6px_16px_rgba(12,15,36,0.16)] backdrop-blur-md transition active:scale-[0.97] sm:text-[11.5px] ${
+                    className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] shadow-[0_6px_16px_rgba(12,15,36,0.16)] transition active:scale-[0.97] sm:text-[11.5px] sm:backdrop-blur-md ${
                       isActive
                         ? 'border-[#01EA75] bg-[#01EA75] font-medium text-[#00172F]'
-                        : 'border-white/75 bg-white/90 font-normal text-[#181D27] hover:bg-white hover:text-[#00172F]'
+                        : 'border-white/75 bg-white/95 font-normal text-[#181D27] hover:bg-white hover:text-[#00172F]'
                     }`}
                   >
                     {f.label}
@@ -1159,12 +1231,12 @@ export default function ScrollytellingStage({
                     type="button"
                     onClick={() => goToStep(activeStep - 1)}
                     aria-label="Langkah Sebelumnya"
-                    className="pointer-events-auto flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#EAECF0] bg-white/95 text-[#00172F] shadow-[0_6px_16px_rgba(16,24,40,0.12)] backdrop-blur-md transition active:scale-95 sm:hidden"
+                    className="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#EAECF0] bg-white/95 text-[#00172F] shadow-[0_6px_16px_rgba(16,24,40,0.12)] transition active:scale-95 sm:hidden"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
 
-                  <div className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-[#EAECF0] bg-white/95 px-3 py-2 shadow-[0_6px_18px_rgba(16,24,40,0.10)] backdrop-blur-md sm:gap-2 sm:px-3.5">
+                  <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-[#EAECF0] bg-white/95 px-2.5 py-1.5 shadow-[0_6px_18px_rgba(16,24,40,0.10)] sm:gap-2 sm:px-3.5 sm:py-2 sm:backdrop-blur-md">
                     {SCROLL_STEPS.map((s) => {
                       const isCurr = activeStep === s.step
                       return (
@@ -1174,12 +1246,16 @@ export default function ScrollytellingStage({
                           onClick={() => goToStep(s.step)}
                           aria-label={`Ke langkah ${s.step}`}
                           title={formatStageLabel(s.hud.stage)}
-                          className={`h-1.5 rounded-full transition-all duration-300 ${
-                            isCurr
-                              ? 'w-5 bg-[#00C763] sm:w-6'
-                              : 'w-1.5 bg-[#D5D7DA] hover:bg-[#8E95A2]'
-                          }`}
-                        />
+                          className="flex h-5 items-center justify-center px-0.5 sm:h-auto sm:px-0"
+                        >
+                          <span
+                            className={`block h-1.5 rounded-full transition-all duration-300 ${
+                              isCurr
+                                ? 'w-5 bg-[#00C763] sm:w-6'
+                                : 'w-1.5 bg-[#D5D7DA] hover:bg-[#8E95A2]'
+                            }`}
+                          />
+                        </button>
                       )
                     })}
                     <span className="ml-1 text-[10.5px] font-normal tabular-nums text-[#535862] sm:ml-1.5 sm:text-[11px]">
@@ -1213,16 +1289,16 @@ export default function ScrollytellingStage({
                   onClick={() => goToStep(activeStep - 1)}
                   disabled={activeStep === 0}
                   aria-label="Langkah Sebelumnya"
-                  className={`pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border backdrop-blur-md transition active:scale-95 sm:hidden ${
+                  className={`pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition active:scale-95 sm:hidden ${
                     activeStep === 0
-                      ? 'cursor-not-allowed border-[#EAECF0]/70 bg-white/70 text-[#B8BEC8]'
+                      ? 'cursor-not-allowed border-[#EAECF0]/70 bg-white/75 text-[#B8BEC8]'
                       : 'border-[#EAECF0] bg-white/95 text-[#00172F] shadow-[0_6px_16px_rgba(16,24,40,0.12)]'
                   }`}
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
 
-                <div className="pointer-events-auto flex items-center gap-1.5 rounded-full border border-[#EAECF0] bg-white/95 px-3 py-2 shadow-[0_6px_18px_rgba(16,24,40,0.10)] backdrop-blur-md sm:gap-2 sm:px-3.5">
+                <div className="pointer-events-auto flex items-center gap-1 rounded-full border border-[#EAECF0] bg-white/95 px-2.5 py-1.5 shadow-[0_6px_18px_rgba(16,24,40,0.10)] sm:gap-2 sm:px-3.5 sm:py-2 sm:backdrop-blur-md">
                   {SCROLL_STEPS.map((s) => {
                     const isCurr = activeStep === s.step
                     return (
@@ -1232,12 +1308,16 @@ export default function ScrollytellingStage({
                         onClick={() => goToStep(s.step)}
                         aria-label={`Ke langkah ${s.step}`}
                         title={formatStageLabel(s.hud.stage)}
-                        className={`h-1.5 rounded-full transition-all duration-300 ${
-                          isCurr
-                            ? 'w-5 bg-[#00C763] sm:w-6'
-                            : 'w-1.5 bg-[#D5D7DA] hover:bg-[#8E95A2]'
-                        }`}
-                      />
+                        className="flex h-5 items-center justify-center px-0.5 sm:h-auto sm:px-0"
+                      >
+                        <span
+                          className={`block h-1.5 rounded-full transition-all duration-300 ${
+                            isCurr
+                              ? 'w-5 bg-[#00C763] sm:w-6'
+                              : 'w-1.5 bg-[#D5D7DA] hover:bg-[#8E95A2]'
+                          }`}
+                        />
+                      </button>
                     )
                   })}
                   <span className="ml-1 text-[10.5px] font-medium tabular-nums text-[#535862] sm:ml-1.5 sm:text-[11px]">
@@ -1249,7 +1329,7 @@ export default function ScrollytellingStage({
                   type="button"
                   onClick={() => goToStep(activeStep + 1)}
                   aria-label="Langkah Selanjutnya"
-                  className="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#01EA75] bg-[#01EA75] text-[#00172F] shadow-[0_6px_18px_rgba(1,234,117,0.3)] transition active:scale-95 sm:hidden"
+                  className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#01EA75] bg-[#01EA75] text-[#00172F] shadow-[0_6px_18px_rgba(1,234,117,0.3)] transition active:scale-95 sm:hidden"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>

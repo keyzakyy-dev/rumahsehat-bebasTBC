@@ -1,11 +1,44 @@
-import React, { useRef, useMemo, useEffect } from 'react'
+import React, { useRef, useMemo, useEffect, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { OrbitControls, Html, RoundedBox, Stars, ContactShadows, Environment, Lightformer } from '@react-three/drei'
+import {
+  OrbitControls,
+  Html,
+  RoundedBox,
+  Stars,
+  ContactShadows,
+  Environment,
+  Lightformer,
+  PerformanceMonitor,
+} from '@react-three/drei'
 import * as THREE from 'three'
 import { ROOM_TOOLTIPS } from '../../data/content'
-import { createProceduralTextures } from './proceduralTextures'
+import { createProceduralTextures, disposeProceduralTextures } from './proceduralTextures'
 
-function SmoothCameraRig({ camPos, camTarget, fov = 44, interactive, controlsRef, onCameraSettled }) {
+function detectMobile3DProfile() {
+  if (typeof window === 'undefined') {
+    return { isMobile: false, isLowPower: false }
+  }
+  const coarsePointer = window.matchMedia?.('(pointer: coarse)').matches ?? false
+  const narrowScreen = window.innerWidth < 768
+  const isMobile = coarsePointer || narrowScreen
+  const cores = navigator.hardwareConcurrency || 8
+  const mem = navigator.deviceMemory || 8
+  const isLowPower = isMobile && (cores <= 4 || mem <= 4)
+  return { isMobile, isLowPower }
+}
+
+function SmoothCameraRig({
+  camPos,
+  camTarget,
+  fov = 44,
+  mobileCamPos,
+  mobileCamTarget,
+  mobileFov,
+  cameraResetSeq = 0,
+  interactive,
+  controlsRef,
+  onCameraSettled,
+}) {
   const { camera, size } = useThree()
   const desiredPos = useRef(new THREE.Vector3(...camPos))
   const desiredTarget = useRef(new THREE.Vector3(...camTarget))
@@ -23,38 +56,53 @@ function SmoothCameraRig({ camPos, camTarget, fov = 44, interactive, controlsRef
   const tx = camTarget[0]
   const ty = camTarget[1]
   const tz = camTarget[2]
+  const mpx = mobileCamPos?.[0]
+  const mpy = mobileCamPos?.[1]
+  const mpz = mobileCamPos?.[2]
+  const mtx = mobileCamTarget?.[0]
+  const mty = mobileCamTarget?.[1]
+  const mtz = mobileCamTarget?.[2]
 
   useEffect(() => {
     const aspect = size.width / Math.max(1, size.height)
-    let responsiveFov = fov
+    const usePortraitPreset = aspect < 0.92 && mpx !== undefined && mtx !== undefined
+
+    let basePx = usePortraitPreset ? mpx : px
+    let basePy = usePortraitPreset ? mpy : py
+    let basePz = usePortraitPreset ? mpz : pz
+    let baseTx = usePortraitPreset ? mtx : tx
+    let baseTy = usePortraitPreset ? mty : ty
+    let baseTz = usePortraitPreset ? mtz : tz
+    let responsiveFov = usePortraitPreset && mobileFov ? mobileFov : fov
     let pullback = 1
 
-    if (aspect < 1.25) {
+    if (!usePortraitPreset && aspect < 1.25) {
       const narrowFactor = THREE.MathUtils.clamp((1.25 - aspect) / 0.8, 0, 1)
-      responsiveFov = Math.min(72, fov + Math.round(narrowFactor * 20))
+      // Cap FOV at 62 deg to avoid fisheye distortion in narrow interior POVs
+      responsiveFov = Math.min(62, fov + Math.round(narrowFactor * 14))
 
-      const dist = Math.hypot(px - tx, py - ty, pz - tz)
+      const dist = Math.hypot(basePx - baseTx, basePy - baseTy, basePz - baseTz)
       // Pull camera back only on exterior wide views so interior POVs never clip behind walls
       if (dist > 4.2) {
-        pullback = 1 + narrowFactor * 0.26
+        pullback = 1 + narrowFactor * 0.24
       }
     }
 
     desiredPos.current.set(
-      tx + (px - tx) * pullback,
-      ty + (py - ty) * pullback,
-      tz + (pz - tz) * pullback
+      baseTx + (basePx - baseTx) * pullback,
+      baseTy + (basePy - baseTy) * pullback,
+      baseTz + (basePz - baseTz) * pullback
     )
-    desiredTarget.current.set(tx, ty, tz)
+    desiredTarget.current.set(baseTx, baseTy, baseTz)
     desiredFov.current = responsiveFov
 
-    const stepKey = `${px}|${py}|${pz}|${tx}|${ty}|${tz}|${fov}`
+    const stepKey = `${basePx}|${basePy}|${basePz}|${baseTx}|${baseTy}|${baseTz}|${responsiveFov}|${cameraResetSeq}`
     if (prevStepKeyRef.current !== stepKey) {
       prevStepKeyRef.current = stepKey
       userDragging.current = false
       settledRef.current = false
     }
-  }, [px, py, pz, tx, ty, tz, fov, size.width, size.height])
+  }, [px, py, pz, tx, ty, tz, fov, mpx, mpy, mpz, mtx, mty, mtz, mobileFov, cameraResetSeq, size.width, size.height])
 
   useEffect(() => {
     const ctrl = controlsRef.current
@@ -111,13 +159,14 @@ function SmoothCameraRig({ camPos, camTarget, fov = 44, interactive, controlsRef
   return null
 }
 
-function HingedWindows({ isOpen, tex }) {
+function HingedWindows({ isOpen, tex, isMobile = false, castDetailShadow = true }) {
   const leftLeaf = useRef()
   const rightLeaf = useRef()
 
   useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.05)
     const target = isOpen ? 1.28 : 0
-    const step = 1 - Math.exp(-5 * delta)
+    const step = 1 - Math.exp(-5 * dt)
     if (leftLeaf.current) {
       leftLeaf.current.rotation.y = THREE.MathUtils.lerp(leftLeaf.current.rotation.y, -target, step)
     }
@@ -129,19 +178,19 @@ function HingedWindows({ isOpen, tex }) {
   const renderLeaf = (sideSign) => (
     <group position={[sideSign * 0.28, 0, 0]}>
       {/* Outer stiles & rails (real hollow wooden window sash) */}
-      <mesh position={[0, 0.45, 0]} castShadow>
+      <mesh position={[0, 0.45, 0]} castShadow={castDetailShadow}>
         <boxGeometry args={[0.56, 0.08, 0.055]} />
         <meshStandardMaterial map={tex.woodLight} roughness={0.5} />
       </mesh>
-      <mesh position={[0, -0.45, 0]} castShadow>
+      <mesh position={[0, -0.45, 0]} castShadow={castDetailShadow}>
         <boxGeometry args={[0.56, 0.08, 0.055]} />
         <meshStandardMaterial map={tex.woodLight} roughness={0.5} />
       </mesh>
-      <mesh position={[-0.24, 0, 0]} castShadow>
+      <mesh position={[-0.24, 0, 0]} castShadow={castDetailShadow}>
         <boxGeometry args={[0.08, 0.84, 0.055]} />
         <meshStandardMaterial map={tex.woodLight} roughness={0.5} />
       </mesh>
-      <mesh position={[0.24, 0, 0]} castShadow>
+      <mesh position={[0.24, 0, 0]} castShadow={castDetailShadow}>
         <boxGeometry args={[0.08, 0.84, 0.055]} />
         <meshStandardMaterial map={tex.woodLight} roughness={0.5} />
       </mesh>
@@ -150,17 +199,27 @@ function HingedWindows({ isOpen, tex }) {
         <boxGeometry args={[0.42, 0.035, 0.04]} />
         <meshStandardMaterial map={tex.woodDark} roughness={0.5} />
       </mesh>
-      {/* Reflective Semi-Realistic Glass Pane */}
+      {/* Glass Pane: avoid expensive full-scene transmission pass on mobile GPUs */}
       <mesh position={[0, 0, 0]}>
         <boxGeometry args={[0.42, 0.82, 0.015]} />
-        <meshPhysicalMaterial
-          color={isOpen ? '#BAE6FD' : '#475569'}
-          roughness={0.08}
-          metalness={0.05}
-          transmission={0.35}
-          transparent
-          opacity={0.48}
-        />
+        {isMobile ? (
+          <meshStandardMaterial
+            color={isOpen ? '#BAE6FD' : '#475569'}
+            roughness={0.14}
+            metalness={0.18}
+            transparent
+            opacity={0.44}
+          />
+        ) : (
+          <meshPhysicalMaterial
+            color={isOpen ? '#BAE6FD' : '#475569'}
+            roughness={0.08}
+            metalness={0.05}
+            transmission={0.35}
+            transparent
+            opacity={0.48}
+          />
+        )}
       </mesh>
       {/* Brass Window Latch Handle */}
       <mesh position={[sideSign * 0.2, -0.05, 0.045]}>
@@ -222,16 +281,16 @@ function HingedWindows({ isOpen, tex }) {
   )
 }
 
-function PleatedCurtainPanel({ tex, color }) {
+function PleatedCurtainPanel({ tex, color, isMobile = false, castDetailShadow = true }) {
   // 4 soft cylindrical fabric pleats for realistic cloth depth
   return (
     <group>
       {[-0.24, -0.08, 0.08, 0.24].map((x, idx) => (
-        <mesh key={idx} position={[x, 0, idx % 2 === 0 ? 0.02 : -0.015]} castShadow>
-          <cylinderGeometry args={[0.095, 0.105, 1.32, 12]} />
+        <mesh key={idx} position={[x, 0, idx % 2 === 0 ? 0.02 : -0.015]} castShadow={castDetailShadow}>
+          <cylinderGeometry args={[0.095, 0.105, 1.32, isMobile ? 8 : 12]} />
           <meshStandardMaterial
             color={color}
-            bumpMap={tex.fabricWeave}
+            bumpMap={isMobile ? null : tex.fabricWeave}
             bumpScale={0.015}
             roughness={0.85}
           />
@@ -241,7 +300,7 @@ function PleatedCurtainPanel({ tex, color }) {
   )
 }
 
-function SunlightCurtain({ isOpen, tex }) {
+function SunlightCurtain({ isOpen, tex, isMobile = false, castDetailShadow = true }) {
   const leftCurtain = useRef()
   const rightCurtain = useRef()
   const beamRef = useRef()
@@ -318,10 +377,10 @@ function SunlightCurtain({ isOpen, tex }) {
 
       {/* Left & Right Pleated Curtains */}
       <group ref={leftCurtain} position={[-0.36, 0.02, 0.15]}>
-        <PleatedCurtainPanel tex={tex} color="#0F766E" />
+        <PleatedCurtainPanel tex={tex} color="#0F766E" isMobile={isMobile} castDetailShadow={castDetailShadow} />
       </group>
       <group ref={rightCurtain} position={[0.36, 0.02, 0.15]}>
-        <PleatedCurtainPanel tex={tex} color="#0F766E" />
+        <PleatedCurtainPanel tex={tex} color="#0F766E" isMobile={isMobile} castDetailShadow={castDetailShadow} />
       </group>
 
       {/* Soft Volumetric Golden Late-Afternoon Sunbeam */}
@@ -339,59 +398,68 @@ function SunlightCurtain({ isOpen, tex }) {
   )
 }
 
-function AirflowParticles({ active }) {
-  const groupRef = useRef()
+function AirflowParticles({ active, isMobile = false }) {
+  const meshRef = useRef()
+  const dummy = useMemo(() => new THREE.Object3D(), [])
+  const count = isMobile ? 14 : 20
   const seeds = useMemo(
     () =>
-      Array.from({ length: 20 }, (_, i) => ({
-        offset: (i / 20) * 4.7,
+      Array.from({ length: count }, (_, i) => ({
+        offset: (i / count) * 4.7,
         y: 0.72 + (i % 5) * 0.24,
         z: -0.25 + ((i * 7) % 10) * 0.17,
         speed: 0.95 + (i % 4) * 0.2,
       })),
-    []
+    [count]
   )
 
   useFrame(({ clock }) => {
-    if (!groupRef.current) return
+    const inst = meshRef.current
+    if (!inst) return
     const t = clock.elapsedTime
-    groupRef.current.children.forEach((mesh, i) => {
+    for (let i = 0; i < seeds.length; i++) {
       const s = seeds[i]
       if (active) {
         const progress = (t * s.speed + s.offset) % 4.7
-        mesh.position.x = -2.45 + progress
-        mesh.position.y = s.y + Math.sin(t * 3 + i) * 0.08
-        mesh.position.z = s.z + Math.cos(t * 2 + i) * 0.07
-        mesh.scale.set(2.1, 0.28, 0.28)
+        dummy.position.set(
+          -2.45 + progress,
+          s.y + Math.sin(t * 3 + i) * 0.08,
+          s.z + Math.cos(t * 2 + i) * 0.07
+        )
+        dummy.scale.set(2.1, 0.28, 0.28)
       } else {
-        mesh.position.x = -1.5 + Math.sin(t * 0.35 + i) * 1.1
-        mesh.position.y = 0.78 + (i % 4) * 0.28 + Math.cos(t * 0.5 + i) * 0.07
-        mesh.position.z = -0.3 + ((i * 5) % 8) * 0.22
-        mesh.scale.setScalar(0.5)
+        dummy.position.set(
+          -1.5 + Math.sin(t * 0.35 + i) * 1.1,
+          0.78 + (i % 4) * 0.28 + Math.cos(t * 0.5 + i) * 0.07,
+          -0.3 + ((i * 5) % 8) * 0.22
+        )
+        dummy.scale.setScalar(0.5)
       }
-    })
+      dummy.rotation.set(0, 0, 0)
+      dummy.updateMatrix()
+      inst.setMatrixAt(i, dummy.matrix)
+    }
+    inst.instanceMatrix.needsUpdate = true
   })
 
   return (
-    <group ref={groupRef}>
-      {seeds.map((_, i) => (
-        <mesh key={i}>
-          <sphereGeometry args={[0.068, 12, 12]} />
-          <meshStandardMaterial
-            color={active ? '#5EEAD4' : '#94A3B8'}
-            emissive={active ? '#2DD4BF' : '#334155'}
-            emissiveIntensity={active ? 0.65 : 0.2}
-            transparent
-            opacity={active ? 0.72 : 0.38}
-          />
-        </mesh>
-      ))}
-    </group>
+    <instancedMesh ref={meshRef} args={[null, null, count]} frustumCulled={false}>
+      <sphereGeometry args={[0.068, isMobile ? 8 : 12, isMobile ? 8 : 12]} />
+      <meshStandardMaterial
+        color={active ? '#5EEAD4' : '#94A3B8'}
+        emissive={active ? '#2DD4BF' : '#334155'}
+        emissiveIntensity={active ? 0.65 : 0.2}
+        transparent
+        opacity={active ? 0.72 : 0.38}
+      />
+    </instancedMesh>
   )
 }
 
 function GermParticles({ killed }) {
-  const groupRef = useRef()
+  const meshRef = useRef()
+  const dummy = useMemo(() => new THREE.Object3D(), [])
+  const scalesRef = useRef([1, 1, 1, 1, 1, 1])
   const positions = useMemo(
     () => [
       [-1.3, 0.75, -1.2],
@@ -405,27 +473,37 @@ function GermParticles({ killed }) {
   )
 
   useFrame(({ clock }, delta) => {
-    if (!groupRef.current) return
+    const inst = meshRef.current
+    if (!inst) return
+    if (killed && scalesRef.current[0] <= 0.004) {
+      inst.visible = false
+      return
+    }
+    inst.visible = true
     const t = clock.elapsedTime
-    const step = 1 - Math.exp(-4 * delta)
-    groupRef.current.children.forEach((m, i) => {
+    const step = 1 - Math.exp(-4 * Math.min(delta, 0.05))
+    for (let i = 0; i < positions.length; i++) {
       const targetScale = killed ? 0.001 : 1 + Math.sin(t * 3 + i) * 0.14
-      const curr = THREE.MathUtils.lerp(m.scale.x, targetScale, step)
-      m.scale.setScalar(curr)
-      m.position.y = positions[i][1] + Math.sin(t * 1.6 + i) * 0.07
-      m.rotation.y = t * 0.8 + i
-    })
+      const curr = THREE.MathUtils.lerp(scalesRef.current[i], targetScale, step)
+      scalesRef.current[i] = curr
+      dummy.position.set(
+        positions[i][0],
+        positions[i][1] + Math.sin(t * 1.6 + i) * 0.07,
+        positions[i][2]
+      )
+      dummy.rotation.set(0, t * 0.8 + i, 0)
+      dummy.scale.setScalar(curr)
+      dummy.updateMatrix()
+      inst.setMatrixAt(i, dummy.matrix)
+    }
+    inst.instanceMatrix.needsUpdate = true
   })
 
   return (
-    <group ref={groupRef}>
-      {positions.map((pos, i) => (
-        <mesh key={i} position={pos}>
-          <icosahedronGeometry args={[0.088, 1]} />
-          <meshStandardMaterial color="#84CC16" emissive="#4D7C0F" emissiveIntensity={0.65} roughness={0.35} />
-        </mesh>
-      ))}
-    </group>
+    <instancedMesh ref={meshRef} args={[null, null, positions.length]} frustumCulled={false}>
+      <icosahedronGeometry args={[0.088, 1]} />
+      <meshStandardMaterial color="#84CC16" emissive="#4D7C0F" emissiveIntensity={0.65} roughness={0.35} />
+    </instancedMesh>
   )
 }
 
@@ -439,58 +517,62 @@ function SemiRealisticPerson({
   hasMask = false,
   coughArm = false,
   tex,
+  isMobile = false,
+  castDetailShadow = true,
 }) {
+  const seg = isMobile ? 10 : 16
+  const headSeg = isMobile ? 12 : 20
   return (
     <group position={position} rotation={rotation}>
       {/* Legs & Shoes */}
-      <mesh position={[-0.08, 0.18, 0]} castShadow>
-        <capsuleGeometry args={[0.055, 0.24, 6, 12]} />
+      <mesh position={[-0.08, 0.18, 0]} castShadow={castDetailShadow}>
+        <capsuleGeometry args={[0.055, 0.24, 4, isMobile ? 8 : 12]} />
         <meshStandardMaterial color={pantsColor} roughness={0.85} />
       </mesh>
-      <mesh position={[0.08, 0.18, 0]} castShadow>
-        <capsuleGeometry args={[0.055, 0.24, 6, 12]} />
+      <mesh position={[0.08, 0.18, 0]} castShadow={castDetailShadow}>
+        <capsuleGeometry args={[0.055, 0.24, 4, isMobile ? 8 : 12]} />
         <meshStandardMaterial color={pantsColor} roughness={0.85} />
       </mesh>
-      <RoundedBox args={[0.1, 0.06, 0.16]} radius={0.02} position={[-0.08, 0.03, 0.03]} castShadow>
+      <RoundedBox args={[0.1, 0.06, 0.16]} radius={0.02} position={[-0.08, 0.03, 0.03]} castShadow={castDetailShadow}>
         <meshStandardMaterial color="#1E293B" roughness={0.6} />
       </RoundedBox>
-      <RoundedBox args={[0.1, 0.06, 0.16]} radius={0.02} position={[0.08, 0.03, 0.03]} castShadow>
+      <RoundedBox args={[0.1, 0.06, 0.16]} radius={0.02} position={[0.08, 0.03, 0.03]} castShadow={castDetailShadow}>
         <meshStandardMaterial color="#1E293B" roughness={0.6} />
       </RoundedBox>
 
       {/* Tapered Shirt Torso with Fabric Texture */}
-      <mesh position={[0, 0.54, 0]} castShadow>
-        <cylinderGeometry args={[0.145, 0.17, 0.42, 16]} />
+      <mesh position={[0, 0.54, 0]} castShadow={castDetailShadow}>
+        <cylinderGeometry args={[0.145, 0.17, 0.42, seg]} />
         <meshStandardMaterial
           color={shirtColor}
-          bumpMap={tex?.fabricWeave}
+          bumpMap={isMobile ? null : tex?.fabricWeave}
           bumpScale={0.01}
           roughness={0.8}
         />
       </mesh>
       {/* Rounded Shoulders */}
-      <mesh position={[-0.14, 0.71, 0]} castShadow>
-        <sphereGeometry args={[0.068, 12, 12]} />
+      <mesh position={[-0.14, 0.71, 0]} castShadow={castDetailShadow}>
+        <sphereGeometry args={[0.068, isMobile ? 8 : 12, isMobile ? 8 : 12]} />
         <meshStandardMaterial color={shirtColor} roughness={0.8} />
       </mesh>
-      <mesh position={[0.14, 0.71, 0]} castShadow>
-        <sphereGeometry args={[0.068, 12, 12]} />
+      <mesh position={[0.14, 0.71, 0]} castShadow={castDetailShadow}>
+        <sphereGeometry args={[0.068, isMobile ? 8 : 12, isMobile ? 8 : 12]} />
         <meshStandardMaterial color={shirtColor} roughness={0.8} />
       </mesh>
       {/* Subtle Shirt Collar */}
       <mesh position={[0, 0.75, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.068, 0.022, 8, 16]} />
+        <torusGeometry args={[0.068, 0.022, 6, seg]} />
         <meshStandardMaterial color="#F8FAFC" roughness={0.7} />
       </mesh>
 
       {/* Left Arm (Relaxed) */}
       <group position={[-0.18, 0.68, 0]} rotation={[0.15, 0, 0.16]}>
-        <mesh position={[0, -0.14, 0]} castShadow>
-          <capsuleGeometry args={[0.044, 0.22, 6, 10]} />
+        <mesh position={[0, -0.14, 0]} castShadow={castDetailShadow}>
+          <capsuleGeometry args={[0.044, 0.22, 4, isMobile ? 8 : 10]} />
           <meshStandardMaterial color={shirtColor} roughness={0.8} />
         </mesh>
         <mesh position={[0, -0.29, 0.02]}>
-          <sphereGeometry args={[0.045, 10, 10]} />
+          <sphereGeometry args={[0.045, 8, 8]} />
           <meshStandardMaterial color={skinColor} roughness={0.65} />
         </mesh>
       </group>
@@ -498,65 +580,65 @@ function SemiRealisticPerson({
       {/* Right Arm (Raised to elbow-cover mouth when coughArm active) */}
       {coughArm ? (
         <group position={[0.17, 0.7, 0.04]} rotation={[0.85, -0.55, 0.85]}>
-          <mesh position={[0, -0.11, 0.08]} castShadow>
-            <capsuleGeometry args={[0.044, 0.24, 6, 10]} />
+          <mesh position={[0, -0.11, 0.08]} castShadow={castDetailShadow}>
+            <capsuleGeometry args={[0.044, 0.24, 4, isMobile ? 8 : 10]} />
             <meshStandardMaterial color={shirtColor} roughness={0.8} />
           </mesh>
           <mesh position={[0, -0.24, 0.1]}>
-            <sphereGeometry args={[0.044, 10, 10]} />
+            <sphereGeometry args={[0.044, 8, 8]} />
             <meshStandardMaterial color={skinColor} roughness={0.65} />
           </mesh>
         </group>
       ) : (
         <group position={[0.18, 0.68, 0]} rotation={[0.15, 0, -0.16]}>
-          <mesh position={[0, -0.14, 0]} castShadow>
-            <capsuleGeometry args={[0.044, 0.22, 6, 10]} />
+          <mesh position={[0, -0.14, 0]} castShadow={castDetailShadow}>
+            <capsuleGeometry args={[0.044, 0.22, 4, isMobile ? 8 : 10]} />
             <meshStandardMaterial color={shirtColor} roughness={0.8} />
           </mesh>
           <mesh position={[0, -0.29, 0.02]}>
-            <sphereGeometry args={[0.045, 10, 10]} />
+            <sphereGeometry args={[0.045, 8, 8]} />
             <meshStandardMaterial color={skinColor} roughness={0.65} />
           </mesh>
         </group>
       )}
 
       {/* Neck */}
-      <mesh position={[0, 0.79, 0]} castShadow>
-        <cylinderGeometry args={[0.052, 0.06, 0.09, 12]} />
+      <mesh position={[0, 0.79, 0]} castShadow={castDetailShadow}>
+        <cylinderGeometry args={[0.052, 0.06, 0.09, isMobile ? 8 : 12]} />
         <meshStandardMaterial color={skinColor} roughness={0.6} />
       </mesh>
 
       {/* Sculpted Head + Ears + Hair + Expressive Face */}
       <group position={[0, 0.94, 0]}>
-        <mesh castShadow>
-          <sphereGeometry args={[0.145, 20, 20]} />
+        <mesh castShadow={castDetailShadow}>
+          <sphereGeometry args={[0.145, headSeg, headSeg]} />
           <meshStandardMaterial color={skinColor} roughness={0.58} />
         </mesh>
         {/* Ears */}
         <mesh position={[-0.14, -0.01, -0.01]}>
-          <sphereGeometry args={[0.032, 10, 10]} />
+          <sphereGeometry args={[0.032, 8, 8]} />
           <meshStandardMaterial color={skinColor} roughness={0.6} />
         </mesh>
         <mesh position={[0.14, -0.01, -0.01]}>
-          <sphereGeometry args={[0.032, 10, 10]} />
+          <sphereGeometry args={[0.032, 8, 8]} />
           <meshStandardMaterial color={skinColor} roughness={0.6} />
         </mesh>
         {/* Sculpted Hair Crown + Side Hair */}
-        <mesh position={[0, 0.04, -0.02]} castShadow>
-          <sphereGeometry args={[0.152, 20, 16, 0, Math.PI * 2, 0, Math.PI * 0.58]} />
+        <mesh position={[0, 0.04, -0.02]} castShadow={castDetailShadow}>
+          <sphereGeometry args={[0.152, headSeg, isMobile ? 10 : 16, 0, Math.PI * 2, 0, Math.PI * 0.58]} />
           <meshStandardMaterial color={hairColor} roughness={0.78} />
         </mesh>
         <mesh position={[0, 0.01, -0.08]}>
-          <sphereGeometry args={[0.125, 14, 14]} />
+          <sphereGeometry args={[0.125, isMobile ? 10 : 14, isMobile ? 10 : 14]} />
           <meshStandardMaterial color={hairColor} roughness={0.78} />
         </mesh>
         {/* Expressive Eyes with tiny white specular catchlight */}
         <mesh position={[-0.048, 0.01, 0.128]}>
-          <sphereGeometry args={[0.017, 10, 10]} />
+          <sphereGeometry args={[0.017, 8, 8]} />
           <meshStandardMaterial color="#0F172A" roughness={0.2} />
         </mesh>
         <mesh position={[0.048, 0.01, 0.128]}>
-          <sphereGeometry args={[0.017, 10, 10]} />
+          <sphereGeometry args={[0.017, 8, 8]} />
           <meshStandardMaterial color="#0F172A" roughness={0.2} />
         </mesh>
         <mesh position={[-0.043, 0.015, 0.142]}>
@@ -586,17 +668,17 @@ function SemiRealisticPerson({
             </mesh>
             {/* White Ear Loops */}
             <mesh position={[-0.09, 0.01, -0.06]} rotation={[0, Math.PI / 2, 0]}>
-              <torusGeometry args={[0.042, 0.006, 6, 12]} />
+              <torusGeometry args={[0.042, 0.006, 6, 10]} />
               <meshStandardMaterial color="#F8FAFC" />
             </mesh>
             <mesh position={[0.09, 0.01, -0.06]} rotation={[0, Math.PI / 2, 0]}>
-              <torusGeometry args={[0.042, 0.006, 6, 12]} />
+              <torusGeometry args={[0.042, 0.006, 6, 10]} />
               <meshStandardMaterial color="#F8FAFC" />
             </mesh>
           </group>
         ) : (
           <mesh position={[0, -0.055, 0.128]} rotation={[0.15, 0, Math.PI]}>
-            <torusGeometry args={[0.028, 0.007, 8, 12, Math.PI]} />
+            <torusGeometry args={[0.028, 0.007, 6, 10, Math.PI]} />
             <meshStandardMaterial color="#9A3412" roughness={0.6} />
           </mesh>
         )}
@@ -605,8 +687,9 @@ function SemiRealisticPerson({
   )
 }
 
-function DropletSimulation({ isSafe }) {
-  const ref = useRef()
+function DropletSimulation({ isSafe, isMobile = false }) {
+  const meshRef = useRef()
+  const dummy = useMemo(() => new THREE.Object3D(), [])
   const seeds = useMemo(
     () =>
       Array.from({ length: 12 }, (_, i) => ({
@@ -618,55 +701,60 @@ function DropletSimulation({ isSafe }) {
   )
 
   useFrame(({ clock }) => {
-    if (!ref.current) return
+    const inst = meshRef.current
+    if (!inst) return
+    if (isSafe) {
+      inst.visible = false
+      return
+    }
+    inst.visible = true
     const t = clock.elapsedTime
-    ref.current.children.forEach((m, i) => {
-      if (isSafe) {
-        m.visible = false
-      } else {
-        m.visible = true
-        const p = (t * 0.85 + seeds[i].phase) % 1
-        m.position.set(-1.35 + p * 0.88, 0.99 + seeds[i].spreadY * p - p * p * 0.18, 0.95 + seeds[i].spreadZ * p)
-        m.scale.setScalar((1 - p) * 0.9 + 0.2)
-      }
-    })
+    for (let i = 0; i < seeds.length; i++) {
+      const p = (t * 0.85 + seeds[i].phase) % 1
+      dummy.position.set(
+        -1.35 + p * 0.88,
+        0.99 + seeds[i].spreadY * p - p * p * 0.18,
+        0.95 + seeds[i].spreadZ * p
+      )
+      dummy.scale.setScalar((1 - p) * 0.9 + 0.2)
+      dummy.rotation.set(0, 0, 0)
+      dummy.updateMatrix()
+      inst.setMatrixAt(i, dummy.matrix)
+    }
+    inst.instanceMatrix.needsUpdate = true
   })
 
   return (
-    <group ref={ref}>
-      {seeds.map((_, i) => (
-        <mesh key={i}>
-          <sphereGeometry args={[0.042, 10, 10]} />
-          <meshStandardMaterial color="#FB923C" emissive="#EA580C" emissiveIntensity={1.0} roughness={0.2} />
-        </mesh>
-      ))}
-    </group>
+    <instancedMesh ref={meshRef} args={[null, null, seeds.length]} visible={!isSafe} frustumCulled={false}>
+      <sphereGeometry args={[0.042, isMobile ? 7 : 10, isMobile ? 7 : 10]} />
+      <meshStandardMaterial color="#FB923C" emissive="#EA580C" emissiveIntensity={1.0} roughness={0.2} />
+    </instancedMesh>
   )
 }
 
-function SmokePuffs({ isClean }) {
+function SmokePuffs({ isClean, isMobile = false }) {
   const ref = useRef()
   useFrame(({ clock }) => {
     if (!ref.current) return
+    if (isClean) {
+      ref.current.visible = false
+      return
+    }
+    ref.current.visible = true
     const t = clock.elapsedTime
     ref.current.children.forEach((m, i) => {
-      if (isClean) {
-        m.visible = false
-      } else {
-        m.visible = true
-        const p = (t * 0.45 + i * 0.2) % 1
-        m.position.set(2.26 + Math.sin(t * 2 + i) * 0.07, 0.72 + p * 1.12, -0.48 + Math.cos(t + i) * 0.06)
-        m.scale.setScalar(0.5 + p * 1.1)
-        m.material.opacity = (1 - p) * 0.58
-      }
+      const p = (t * 0.45 + i * 0.2) % 1
+      m.position.set(2.26 + Math.sin(t * 2 + i) * 0.07, 0.72 + p * 1.12, -0.48 + Math.cos(t + i) * 0.06)
+      m.scale.setScalar(0.5 + p * 1.1)
+      m.material.opacity = (1 - p) * 0.58
     })
   })
 
   return (
-    <group ref={ref}>
+    <group ref={ref} visible={!isClean}>
       {[0, 1, 2, 3, 4].map((i) => (
         <mesh key={i}>
-          <sphereGeometry args={[0.095, 12, 12]} />
+          <sphereGeometry args={[0.095, isMobile ? 8 : 12, isMobile ? 8 : 12]} />
           <meshStandardMaterial color="#94A3B8" transparent opacity={0.5} roughness={1} />
         </mesh>
       ))}
@@ -694,54 +782,56 @@ function EmpathyEmblem({ visible }) {
   )
 }
 
-function PottedPlant({ position }) {
+function PottedPlant({ position, castDetailShadow = true, isMobile = false }) {
+  const seg = isMobile ? 10 : 16
   return (
     <group position={position}>
       {/* Rimmed Terracotta Pot + Rich Soil */}
-      <mesh position={[0, 0.15, 0]} castShadow>
-        <cylinderGeometry args={[0.17, 0.12, 0.3, 16]} />
+      <mesh position={[0, 0.15, 0]} castShadow={castDetailShadow}>
+        <cylinderGeometry args={[0.17, 0.12, 0.3, seg]} />
         <meshStandardMaterial color="#B54D28" roughness={0.78} />
       </mesh>
-      <mesh position={[0, 0.29, 0]} castShadow>
-        <cylinderGeometry args={[0.19, 0.18, 0.05, 16]} />
+      <mesh position={[0, 0.29, 0]} castShadow={castDetailShadow}>
+        <cylinderGeometry args={[0.19, 0.18, 0.05, seg]} />
         <meshStandardMaterial color="#C95A31" roughness={0.75} />
       </mesh>
       <mesh position={[0, 0.3, 0]}>
-        <cylinderGeometry args={[0.155, 0.155, 0.02, 14]} />
+        <cylinderGeometry args={[0.155, 0.155, 0.02, seg]} />
         <meshStandardMaterial color="#451A03" roughness={0.95} />
       </mesh>
       {/* Layered Leaf Clusters */}
-      <mesh position={[0, 0.44, 0]} castShadow>
-        <dodecahedronGeometry args={[0.21, 1]} />
+      <mesh position={[0, 0.44, 0]} castShadow={castDetailShadow}>
+        <dodecahedronGeometry args={[0.21, isMobile ? 0 : 1]} />
         <meshStandardMaterial color="#15803D" roughness={0.7} />
       </mesh>
-      <mesh position={[0.11, 0.52, 0.07]} castShadow>
-        <dodecahedronGeometry args={[0.14, 1]} />
+      <mesh position={[0.11, 0.52, 0.07]} castShadow={castDetailShadow}>
+        <dodecahedronGeometry args={[0.14, isMobile ? 0 : 1]} />
         <meshStandardMaterial color="#22C55E" roughness={0.68} />
       </mesh>
-      <mesh position={[-0.1, 0.49, -0.06]} castShadow>
-        <dodecahedronGeometry args={[0.13, 1]} />
+      <mesh position={[-0.1, 0.49, -0.06]} castShadow={castDetailShadow}>
+        <dodecahedronGeometry args={[0.13, isMobile ? 0 : 1]} />
         <meshStandardMaterial color="#16A34A" roughness={0.7} />
       </mesh>
     </group>
   )
 }
 
-function CeramicMug({ position, color = '#FEF3C7' }) {
+function CeramicMug({ position, color = '#FEF3C7', castDetailShadow = true, isMobile = false }) {
+  const seg = isMobile ? 10 : 16
   return (
     <group position={position}>
-      <mesh castShadow>
-        <cylinderGeometry args={[0.044, 0.038, 0.09, 16]} />
+      <mesh castShadow={castDetailShadow}>
+        <cylinderGeometry args={[0.044, 0.038, 0.09, seg]} />
         <meshStandardMaterial color={color} roughness={0.25} metalness={0.05} />
       </mesh>
       {/* Coffee/Tea surface */}
       <mesh position={[0, 0.038, 0]}>
-        <cylinderGeometry args={[0.038, 0.038, 0.01, 14]} />
+        <cylinderGeometry args={[0.038, 0.038, 0.01, seg]} />
         <meshStandardMaterial color="#78350F" roughness={0.2} />
       </mesh>
       {/* Mug handle */}
       <mesh position={[0.045, 0, 0]} rotation={[0, 0, 0]}>
-        <torusGeometry args={[0.025, 0.008, 8, 14, Math.PI]} />
+        <torusGeometry args={[0.025, 0.008, 6, isMobile ? 10 : 14, Math.PI]} />
         <meshStandardMaterial color={color} roughness={0.25} />
       </mesh>
     </group>
@@ -788,8 +878,12 @@ function AtmosphericHouseScene({
   selectedTooltip,
   onSelectTooltip,
   onNarrateTooltip,
+  isMobile = false,
 }) {
-  const tex = useMemo(() => createProceduralTextures(), [])
+  const tex = useMemo(() => createProceduralTextures({ isMobile }), [isMobile])
+  useEffect(() => () => disposeProceduralTextures(tex), [tex])
+
+  const castDetailShadow = !isMobile
   const fixedCount = Object.values(fixedMap).filter(Boolean).length
   const healthRatio = fixedCount / 5
 
@@ -801,7 +895,15 @@ function AtmosphericHouseScene({
       <color attach="background" args={['#1D203B']} />
       <fog attach="fog" args={['#2B2744', 15, 36]} />
       <TwilightSkyDome />
-      <Stars radius={28} depth={14} count={220} factor={1.4} saturation={0.25} fade speed={0.2} />
+      <Stars
+        radius={28}
+        depth={14}
+        count={isMobile ? 80 : 220}
+        factor={1.4}
+        saturation={0.25}
+        fade
+        speed={isMobile ? 0.1 : 0.2}
+      />
 
       {/* Low Golden-Hour Sunset Glow along Western Dusk Horizon */}
       <group position={[-3.2, 2.35, -12.5]}>
@@ -820,7 +922,7 @@ function AtmosphericHouseScene({
       </group>
 
       {/* Procedural Offline IBL Environment for Warm Dusk Wood/Tile/Glass/Brass Reflections */}
-      <Environment resolution={128}>
+      <Environment resolution={isMobile ? 64 : 128}>
         <Lightformer
           form="rect"
           intensity={fixedMap[2] ? 1.45 : 0.75}
@@ -862,8 +964,8 @@ function AtmosphericHouseScene({
         intensity={keyInt}
         color={fixedMap[2] ? '#FDBA74' : '#A5B4FC'}
         castShadow
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        shadow-mapSize-width={isMobile ? 512 : 1024}
+        shadow-mapSize-height={isMobile ? 512 : 1024}
         shadow-bias={-0.0005}
       />
 
@@ -941,16 +1043,18 @@ function AtmosphericHouseScene({
       </mesh>
 
       <group position={[0, 0, 0]}>
-        {/* Soft Grounded Contact Shadows inside House Floor */}
-        <ContactShadows
-          position={[0, 0.175, -0.05]}
-          opacity={0.45}
-          scale={6.5}
-          blur={1.8}
-          far={2.2}
-          resolution={256}
-          color="#0F172A"
-        />
+        {/* Soft Grounded Contact Shadows inside House Floor (Desktop only to avoid 60fps multi-pass blur on mobile GPUs) */}
+        {!isMobile && (
+          <ContactShadows
+            position={[0, 0.175, -0.05]}
+            opacity={0.45}
+            scale={6.5}
+            blur={1.8}
+            far={2.2}
+            resolution={256}
+            color="#0F172A"
+          />
+        )}
 
         {/* Textured Natural Grass Platform */}
         <RoundedBox args={[6.8, 0.32, 5.8]} radius={0.14} position={[0, -0.18, 0.2]} receiveShadow>
@@ -990,8 +1094,8 @@ function AtmosphericHouseScene({
             <meshStandardMaterial color="#FEF3C7" emissive="#F59E0B" emissiveIntensity={1.25} roughness={0.2} />
           </mesh>
         </group>
-        <PottedPlant position={[-2.15, 0.0, 2.3]} />
-        <PottedPlant position={[0.75, 0.0, 2.3]} />
+        <PottedPlant position={[-2.15, 0.0, 2.3]} castDetailShadow={castDetailShadow} isMobile={isMobile} />
+        <PottedPlant position={[0.75, 0.0, 2.3]} castDetailShadow={castDetailShadow} isMobile={isMobile} />
 
         {/* Back Plaster Wall */}
         <mesh position={[-1.85, 1.35, -1.96]} castShadow receiveShadow>
@@ -1095,14 +1199,25 @@ function AtmosphericHouseScene({
           <group position={[-0.35, 0.02, 0.1]}>
             <mesh>
               <boxGeometry args={[1.16, 0.15, 0.82]} />
-              <meshPhysicalMaterial
-                color={fixedMap[2] ? '#FEF08A' : '#334155'}
-                emissive={fixedMap[2] ? '#F5B94E' : '#000000'}
-                emissiveIntensity={fixedMap[2] ? 0.95 : 0}
-                roughness={0.12}
-                transparent
-                opacity={0.82}
-              />
+              {isMobile ? (
+                <meshStandardMaterial
+                  color={fixedMap[2] ? '#FEF08A' : '#334155'}
+                  emissive={fixedMap[2] ? '#F5B94E' : '#000000'}
+                  emissiveIntensity={fixedMap[2] ? 0.95 : 0}
+                  roughness={0.18}
+                  transparent
+                  opacity={0.82}
+                />
+              ) : (
+                <meshPhysicalMaterial
+                  color={fixedMap[2] ? '#FEF08A' : '#334155'}
+                  emissive={fixedMap[2] ? '#F5B94E' : '#000000'}
+                  emissiveIntensity={fixedMap[2] ? 0.95 : 0}
+                  roughness={0.12}
+                  transparent
+                  opacity={0.82}
+                />
+              )}
             </mesh>
             <mesh position={[0, 0.01, 0]}>
               <boxGeometry args={[0.05, 0.16, 0.84]} />
@@ -1112,9 +1227,9 @@ function AtmosphericHouseScene({
         </group>
 
         {/* 5 Animated Story Modules */}
-        <HingedWindows isOpen={!!fixedMap[1]} tex={tex} />
-        <AirflowParticles active={!!fixedMap[1]} />
-        <SunlightCurtain isOpen={!!fixedMap[2]} tex={tex} />
+        <HingedWindows isOpen={!!fixedMap[1]} tex={tex} isMobile={isMobile} castDetailShadow={castDetailShadow} />
+        <AirflowParticles active={!!fixedMap[1]} isMobile={isMobile} />
+        <SunlightCurtain isOpen={!!fixedMap[2]} tex={tex} isMobile={isMobile} castDetailShadow={castDetailShadow} />
         <GermParticles killed={!!fixedMap[2]} />
 
         {/* === LIVING ROOM (RUANG TAMU: SEMI-REALISTIC SOFA, TABLE, TISSUE BOX) === */}
@@ -1187,6 +1302,8 @@ function AtmosphericHouseScene({
           hasMask={!!fixedMap[3]}
           coughArm={!!fixedMap[3]}
           tex={tex}
+          isMobile={isMobile}
+          castDetailShadow={castDetailShadow}
         />
         <SemiRealisticPerson
           position={[-0.45, 0.17, 0.95]}
@@ -1194,8 +1311,10 @@ function AtmosphericHouseScene({
           shirtColor="#0284C7"
           pantsColor="#334155"
           tex={tex}
+          isMobile={isMobile}
+          castDetailShadow={castDetailShadow}
         />
-        <DropletSimulation isSafe={!!fixedMap[3]} />
+        <DropletSimulation isSafe={!!fixedMap[3]} isMobile={isMobile} />
 
         {/* === BEDROOM (KAMAR TIDUR: LAYERED BED, WARDROBE, NIGHTSTAND) === */}
         <group position={[1.4, 0.17, -0.95]}>
@@ -1300,7 +1419,7 @@ function AtmosphericHouseScene({
             </mesh>
           </group>
         </group>
-        <SmokePuffs isClean={!!fixedMap[4]} />
+        <SmokePuffs isClean={!!fixedMap[4]} isMobile={isMobile} />
 
         {/* === FAMILY ROOM (RUANG KELUARGA: WARM LESEHAN, MUGS, LAMP, FAMILY PHOTO) === */}
         <group position={[1.32, 0.17, 1.12]}>
@@ -1324,8 +1443,8 @@ function AtmosphericHouseScene({
             </mesh>
           ))}
           {/* Two Ceramic Tea Mugs with Handles */}
-          <CeramicMug position={[-0.2, 0.295, 0.18]} color="#FFFBEB" />
-          <CeramicMug position={[0.12, 0.295, 0.15]} color="#CCFBF1" />
+          <CeramicMug position={[-0.2, 0.295, 0.18]} color="#FFFBEB" castDetailShadow={castDetailShadow} isMobile={isMobile} />
+          <CeramicMug position={[0.12, 0.295, 0.15]} color="#CCFBF1" castDetailShadow={castDetailShadow} isMobile={isMobile} />
 
           {/* Standing Floor Lamp with Brass Pole & Glowing Linen Drum Shade */}
           <group position={[0.74, 0, -0.4]}>
@@ -1373,6 +1492,8 @@ function AtmosphericHouseScene({
           shirtColor="#0D9488"
           pantsColor="#1E293B"
           tex={tex}
+          isMobile={isMobile}
+          castDetailShadow={castDetailShadow}
         />
         <SemiRealisticPerson
           position={[1.64, 0.17, 0.84]}
@@ -1380,10 +1501,12 @@ function AtmosphericHouseScene({
           shirtColor="#F59E0B"
           pantsColor="#334155"
           tex={tex}
+          isMobile={isMobile}
+          castDetailShadow={castDetailShadow}
         />
         <EmpathyEmblem visible={!!fixedMap[5]} />
 
-        {/* Interactive Explore-Mode Room Pins (Docked tooltip on < lg, elevated 3D popover on lg+) */}
+        {/* Interactive Explore-Mode Room Pins (44px+ mobile touch hit target, docked tooltip on < lg, elevated 3D popover on lg+) */}
         {interactive &&
           ROOM_TOOLTIPS.map((tip) => {
             const isFixed = !!fixedMap[tip.id]
@@ -1396,14 +1519,19 @@ function AtmosphericHouseScene({
                     e.stopPropagation()
                     onSelectTooltip(isOpen ? null : tip.id)
                   }}
-                  className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-white text-xs font-semibold shadow-md transition hover:scale-110 sm:h-7 sm:w-7 ${
-                    isFixed
-                      ? 'bg-[#01EA75] text-[#00172F]'
-                      : 'bg-white text-[#00172F] ring-1 ring-[#EAECF0]'
-                  } ${isOpen ? 'ring-4 ring-[#01EA75]/35 scale-110' : ''}`}
+                  aria-label={`${tip.name} (${isFixed ? 'Sehat' : 'Kondisi Awal'})`}
+                  className="group -m-2 flex h-12 w-12 items-center justify-center rounded-full p-2 sm:-m-1 sm:h-9 sm:w-9 sm:p-1"
                   title={tip.name}
                 >
-                  {isFixed ? '✓' : tip.id}
+                  <span
+                    className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-white text-xs font-semibold shadow-md transition group-hover:scale-110 group-active:scale-95 sm:h-7 sm:w-7 ${
+                      isFixed
+                        ? 'bg-[#01EA75] text-[#00172F]'
+                        : 'bg-white text-[#00172F] ring-1 ring-[#EAECF0]'
+                    } ${isOpen ? 'ring-4 ring-[#01EA75]/35 scale-110' : ''}`}
+                  >
+                    {isFixed ? '✓' : tip.id}
+                  </span>
                 </button>
               </Html>
             )
@@ -1463,11 +1591,12 @@ function AtmosphericHouseScene({
   )
 }
 
-function AnchorProjector({ anchor3D, onProjectRef }) {
+function AnchorProjector({ anchor3D, enabled = true, onProjectRef }) {
   const { camera, size } = useThree()
   const projected = useRef(new THREE.Vector3())
 
   useFrame(() => {
+    if (!enabled) return
     const cb = onProjectRef?.current
     if (!cb) return
     if (!anchor3D) {
@@ -1490,8 +1619,13 @@ export default function HouseDiorama3D({
   initialCamPos,
   camTarget,
   fov = 44,
+  mobileCamPos,
+  mobileCamTarget,
+  mobileFov,
+  cameraResetSeq = 0,
   interactive,
   anchor3D,
+  projectAnchor = true,
   onAnchorProjectRef,
   onCameraSettled,
   onSceneReady,
@@ -1501,58 +1635,137 @@ export default function HouseDiorama3D({
 }) {
   const controlsRef = useRef()
   const readyFiredRef = useRef(false)
+  const [canvasDom, setCanvasDom] = useState(null)
+  const [profile] = useState(() => detectMobile3DProfile())
+  const [dpr, setDpr] = useState(() => (profile.isMobile ? (profile.isLowPower ? 1 : 1.2) : 1.5))
+  const [isTabVisible, setIsTabVisible] = useState(
+    () => (typeof document === 'undefined' ? true : document.visibilityState !== 'hidden')
+  )
+  const [contextLost, setContextLost] = useState(false)
+  const [canvasKey, setCanvasKey] = useState(0)
+
+  useEffect(() => {
+    const onVisibility = () => {
+      setIsTabVisible(document.visibilityState !== 'hidden')
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+
+  useEffect(() => {
+    if (!canvasDom) return
+    const onLost = (e) => {
+      e.preventDefault()
+      setContextLost(true)
+    }
+    const onRestored = () => {
+      setContextLost(false)
+    }
+    canvasDom.addEventListener('webglcontextlost', onLost, false)
+    canvasDom.addEventListener('webglcontextrestored', onRestored, false)
+    return () => {
+      canvasDom.removeEventListener('webglcontextlost', onLost)
+      canvasDom.removeEventListener('webglcontextrestored', onRestored)
+    }
+  }, [canvasDom])
 
   return (
-    <Canvas
-      shadows
-      dpr={[1, 1.75]}
-      gl={{
-        antialias: true,
-        toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 1.08,
-      }}
-      camera={{ position: initialCamPos || camPos, fov, near: 0.1, far: 70 }}
-      onCreated={() => {
-        if (readyFiredRef.current) return
-        readyFiredRef.current = true
-        requestAnimationFrame(() => {
+    <div className={`relative h-full w-full ${interactive ? 'touch-none' : ''}`}>
+      <Canvas
+        key={canvasKey}
+        shadows={profile.isLowPower ? 'basic' : true}
+        frameloop={isTabVisible ? 'always' : 'never'}
+        dpr={dpr}
+        gl={{
+          antialias: !profile.isLowPower,
+          powerPreference: 'high-performance',
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.08,
+        }}
+        camera={{ position: initialCamPos || camPos, fov, near: 0.1, far: 70 }}
+        onCreated={({ gl }) => {
+          setCanvasDom(gl.domElement)
+          if (readyFiredRef.current) return
+          readyFiredRef.current = true
           requestAnimationFrame(() => {
-            onSceneReady?.()
+            requestAnimationFrame(() => {
+              onSceneReady?.()
+            })
           })
-        })
-      }}
-      onPointerMissed={() => onSelectTooltip && onSelectTooltip(null)}
-      className={`h-full w-full ${interactive ? 'cursor-grab active:cursor-grabbing' : 'pointer-events-none'}`}
-    >
-      <AtmosphericHouseScene
-        fixedMap={fixedMap}
-        interactive={interactive}
-        selectedTooltip={selectedTooltip}
-        onSelectTooltip={onSelectTooltip}
-        onNarrateTooltip={onNarrateTooltip}
-      />
-      {interactive && (
-        <OrbitControls
-          ref={controlsRef}
-          enableZoom
-          minDistance={1.4}
-          maxDistance={15.5}
-          enablePan={false}
-          enableDamping
-          dampingFactor={0.08}
-          minPolarAngle={0.32}
-          maxPolarAngle={Math.PI / 2 - 0.08}
+        }}
+        onPointerMissed={() => onSelectTooltip && onSelectTooltip(null)}
+        className={`h-full w-full ${interactive ? 'touch-none cursor-grab active:cursor-grabbing' : 'pointer-events-none'}`}
+      >
+        <PerformanceMonitor
+          ms={250}
+          iterations={8}
+          onDecline={() =>
+            setDpr((curr) => Math.max(profile.isMobile ? 0.85 : 1, Number((curr - 0.2).toFixed(2))))
+          }
+          onIncline={() =>
+            setDpr((curr) => Math.min(profile.isMobile ? 1.25 : 1.75, Number((curr + 0.15).toFixed(2))))
+          }
         />
+        <AtmosphericHouseScene
+          fixedMap={fixedMap}
+          interactive={interactive}
+          selectedTooltip={selectedTooltip}
+          onSelectTooltip={onSelectTooltip}
+          onNarrateTooltip={onNarrateTooltip}
+          isMobile={profile.isMobile}
+        />
+        {interactive && (
+          <OrbitControls
+            ref={controlsRef}
+            enableZoom
+            minDistance={profile.isMobile ? 1.8 : 1.4}
+            maxDistance={profile.isMobile ? 16.5 : 15.5}
+            enablePan={false}
+            enableDamping
+            dampingFactor={0.08}
+            rotateSpeed={profile.isMobile ? 0.72 : 1}
+            zoomSpeed={profile.isMobile ? 0.85 : 1}
+            minPolarAngle={0.32}
+            maxPolarAngle={Math.PI / 2 - 0.08}
+          />
+        )}
+        <SmoothCameraRig
+          camPos={camPos}
+          camTarget={camTarget}
+          fov={fov}
+          mobileCamPos={mobileCamPos}
+          mobileCamTarget={mobileCamTarget}
+          mobileFov={mobileFov}
+          cameraResetSeq={cameraResetSeq}
+          interactive={interactive}
+          controlsRef={controlsRef}
+          onCameraSettled={onCameraSettled}
+        />
+        <AnchorProjector
+          anchor3D={anchor3D}
+          enabled={projectAnchor}
+          onProjectRef={onAnchorProjectRef}
+        />
+      </Canvas>
+
+      {contextLost && (
+        <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#131632]/95 px-6 text-center text-white">
+          <p className="font-display text-base font-medium">Tampilan 3D terjeda sementara</p>
+          <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-white/75">
+            Memori grafis perangkat penuh atau halaman baru kembali dibuka. Ketuk tombol di bawah untuk memuat ulang diorama 3D.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setContextLost(false)
+              setCanvasKey((k) => k + 1)
+            }}
+            className="mt-4 rounded-full bg-[#01EA75] px-5 py-2 text-xs font-medium text-[#00172F] transition active:scale-95"
+          >
+            Muat Ulang Diorama 3D
+          </button>
+        </div>
       )}
-      <SmoothCameraRig
-        camPos={camPos}
-        camTarget={camTarget}
-        fov={fov}
-        interactive={interactive}
-        controlsRef={controlsRef}
-        onCameraSettled={onCameraSettled}
-      />
-      <AnchorProjector anchor3D={anchor3D} onProjectRef={onAnchorProjectRef} />
-    </Canvas>
+    </div>
   )
 }

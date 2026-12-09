@@ -1,10 +1,12 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react'
+import React, { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react'
 import Navbar from './components/Navbar'
 import BrandLogo from './components/BrandLogo'
-import ScrollytellingStage from './components/ScrollytellingStage'
 import EditorialAfterSection from './components/EditorialAfterSection'
 import MateriTbcPage from './components/MateriTbcPage'
 import { stopSpeaking } from './utils/sound'
+
+const loadScrollytellingStage = () => import('./components/ScrollytellingStage')
+const ScrollytellingStage = lazy(loadScrollytellingStage)
 
 const IDLE_TRANSITION = { active: false, direction: 'to-tour', phase: 'idle' }
 
@@ -105,6 +107,8 @@ export default function App() {
     }
 
     clearTimers()
+    // Preload lazy 3D chunk immediately as the transition veil starts covering
+    loadScrollytellingStage()
     sceneReadyRef.current = false
     minHoldDoneRef.current = false
     revealStartedRef.current = false
@@ -128,10 +132,10 @@ export default function App() {
         }
       }, 340)
 
-      // Safety fallback if WebGL initialization takes longer on slower GPUs
+      // Safety fallback if lazy chunk download + WebGL init takes longer on mobile networks/GPUs
       schedule(() => {
         startTourReveal()
-      }, 1150)
+      }, 2800)
     }, 390)
   }, [isTourMode, transition.active, clearTimers, schedule, startTourReveal, syncUrlHash])
 
@@ -230,14 +234,23 @@ export default function App() {
         }`}
       >
         {isTourMode ? (
-          /* Full-Viewport No-Scroll 3D Guided POV Tour with Floating Navigation Arrows */
-          <ScrollytellingStage
-            lang={lang}
-            muted={muted}
-            entranceActive={tourEntranceActive}
-            onSceneReady={handleTourSceneReady}
-            onOpenEditorial={(sec) => handleOpenView(sec || 'ringkasan')}
-          />
+          /* Full-Viewport No-Scroll 3D Guided POV Tour with Floating Navigation Arrows (Lazy-loaded chunk) */
+          <Suspense
+            fallback={
+              <div className="h-dvh-safe flex w-full flex-col items-center justify-center bg-[#131632] px-6 text-center text-white">
+                <div className="h-7 w-7 animate-spin rounded-full border-2 border-white/20 border-t-[#01EA75]" />
+                <p className="mt-3 text-xs font-medium text-white/80">Menyiapkan diorama rumah 3D...</p>
+              </div>
+            }
+          >
+            <ScrollytellingStage
+              lang={lang}
+              muted={muted}
+              entranceActive={tourEntranceActive}
+              onSceneReady={handleTourSceneReady}
+              onOpenEditorial={(sec) => handleOpenView(sec || 'ringkasan')}
+            />
+          </Suspense>
         ) : isMateriMode ? (
           /* Dedicated Post Page: 2 Materi Teks + 2 Video Animasi Karakter */
           <MateriTbcPage muted={muted} onOpenView={handleOpenView} />
