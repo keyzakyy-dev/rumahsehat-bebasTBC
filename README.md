@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="Web/src/assets/logo-navbar.png" alt="Logo Institut Teknologi Garut & Rumah Sehat Bebas TBC" height="72" />
+<img src="Web/public/logo-rumah-sehat.svg" alt="Logo Rumah Sehat Bebas TBC" height="68" />
 
 <h1>Rumah Sehat Bebas TBC</h1>
 
@@ -39,12 +39,12 @@
     <td width="50%" align="center">
       <img src="Web/public/assets/video/video_poster.jpg" alt="Pratinjau Video Edukasi 3 Langkah Sederhana Rumah Sehat Bebas TBC" />
       <br />
-      <sub><strong>Video Motion Graphics 1080p (Remotion)</strong> — 3 Langkah Pencegahan TBC</sub>
+      <sub><strong>Video Motion Graphics 1080p (Remotion)</strong>: 3 Langkah Pencegahan TBC</sub>
     </td>
     <td width="50%" align="center">
       <img src="Web/public/assets/video/video_materi_1_poster.jpg" alt="Pratinjau Video Animasi Karakter Kenali 4 Tanda Awal TBC" />
       <br />
-      <sub><strong>Halaman Materi TBC</strong> — Video Animasi Karakter & Edukasi Gejala Dini</sub>
+      <sub><strong>Halaman Materi TBC</strong>: Video Animasi Karakter & Edukasi Gejala Dini</sub>
     </td>
   </tr>
 </table>
@@ -69,14 +69,14 @@ Alih-alih menyajikan teks kesehatan yang kaku, proyek ini menggabungkan **dioram
 ### 1. Tur Rumah 3D Interaktif (*Guided POV* & Eksplorasi Bebas)
 - **8 Tahapan Cerita Interaktif:** Dimulai dari Teras Depan → 6 adegan POV di dalam ruangan (*sebelum vs sesudah menerapkan solusi*) → Mode Eksplorasi Bebas 3D.
 - **Animasi 3D Real-Time:** Jendela berengsel yang terbuka dengan partikel aliran udara segar, tirai terbuka dengan berkas sinar matahari, perubahan perilaku etika batuk & masker, penghilangan asap rokok, hingga perubahan suasana ruang keluarga yang hangat dan suportif.
-- **Meteran Rumah Sehat (0% – 100%):** Indikator skor dinamis yang meningkat 20% setiap kali satu pilar pencegahan diterapkan.
+- **Meteran Rumah Sehat (0% - 100%):** Indikator skor dinamis yang meningkat 20% setiap kali satu pilar pencegahan diterapkan.
 - **Mode Eksplorasi Bebas:** Kontrol `OrbitControls` terkalibrasi untuk desktop & Android, 5 pin ruangan (*hotspot tooltip*), dan filter fokus cepat tiap pilar.
 
 ### 2. Halaman Materi TBC Khusus (`#materi`)
 - Tata letak bacaan editorial 1 kolom yang bersih dan mudah dipindai.
 - Dilengkapi **2 Video Animasi Karakter 1080p MP4** beserta ringkasan poin dan fitur narasi suara:
-  1. **Materi 01 — Gejala Dini & Rujukan:** *Batuk 2 Minggu Lebih? Kenali 4 Tanda Awal TBC Sejak Dini* (53 detik).
-  2. **Materi 02 — Cara Penularan & Etika Batuk:** *4 Langkah Etika Batuk: Kebiasaan Kecil yang Melindungi Satu Rumah* (59 detik).
+  1. **Materi 01 (Gejala Dini & Rujukan):** *Batuk 2 Minggu Lebih? Kenali 4 Tanda Awal TBC Sejak Dini* (53 detik).
+  2. **Materi 02 (Cara Penularan & Etika Batuk):** *4 Langkah Etika Batuk: Kebiasaan Kecil yang Melindungi Satu Rumah* (59 detik).
 
 ### 3. Fitur Interaktif Halaman Beranda
 - **Perbandingan 5 Pilar Rumah:** Tab interaktif membandingkan kondisi hunian berisiko vs rumah sehat beserta aksi praktis.
@@ -91,7 +91,7 @@ Alih-alih menyajikan teks kesehatan yang kaku, proyek ini menggabungkan **dioram
 
 | No | Pilar Pencegahan | Area di Diorama 3D | Perubahan Visual & Pesan Kunci |
 | :-: | :--- | :--- | :--- |
-| **01** | **Ventilasi Silang** | Jendela & Dinding Kiri | Membuka jendela lebar 1–2 jam setiap pagi mengalirkan udara segar dan mengusir udara pengap pembawa kuman. |
+| **01** | **Ventilasi Silang** | Jendela & Dinding Kiri | Membuka jendela lebar 1-2 jam setiap pagi mengalirkan udara segar dan mengusir udara pengap pembawa kuman. |
 | **02** | **Cahaya Matahari Langsung** | Tirai Belakang & Genteng Kaca | Membuka tirai agar sinar matahari masuk langsung untuk membantu melemahkan bakteri *Mycobacterium tuberculosis*. |
 | **03** | **Etika Batuk & Masker** | Ruang Tamu | Menutup mulut dengan lengan atas bagian dalam atau tisu, memakai masker saat bergejala, dan mencuci tangan pakai sabun. |
 | **04** | **Kamar Bersih & Bebas Asap Rokok** | Kamar Tidur | Menerapkan aturan bebas asap rokok di dalam rumah serta rutin menjemur kasur, bantal, dan selimut agar tidak lembap. |
@@ -133,8 +133,8 @@ Repositori ini merupakan *monorepo* terpadu yang memuat seluruh elemen produksi 
 | :--- | :--- | :--- | :--- |
 | **Aplikasi Web 3D** | [`Web/`](Web/) | React 18, Vite 6, Three.js, `@react-three/fiber`, `@react-three/drei`, Tailwind CSS, Lenis | Website interaktif lengkap (Landing page, Tur 3D prosedural, Halaman Materi `#materi`, Kuis, Cek Rumah, Video Player) |
 | **Video Motion Graphics** | [`Video-Remotion/`](Video-Remotion/) | Remotion 4, React 18, TypeScript | Source code video edukasi 1920×1080 @ 30 fps (58 detik / 1.740 frame, 7 scene tersinkronisasi voiceover & BGM) |
-| **Aset 3D Blender** | [`Aset-3D-Blender/`](Aset-3D-Blender/) | Blender 4.2.9 LTS | 1 diorama penuh (360 objek, 38.378 triangles, 11 koleksi, animasi frame 1–40) + 9 modul `.blend` terpisah + 11 tekstur PNG ([lihat dokumentasi detail](Aset-3D-Blender/README.md)) |
-| **Dokumentasi M9–M16** | [`M9` – `M16`](M10%20-%20Storyboard%20dan%20Desain/) | DOCX, PDF, Draw.io, Markdown | Proposal Konsep A2, Logbook Tim, Flowchart & Storyboard Web, dan [Panduan Teknis & Spesifikasi Aset 3D](M10%20-%20Storyboard%20dan%20Desain/Panduan_Teknis_dan_Spesifikasi_Aset_3D.md) |
+| **Aset 3D Blender** | [`Aset-3D-Blender/`](Aset-3D-Blender/) | Blender 4.2.9 LTS | 1 diorama penuh (360 objek, 38.378 triangles, 11 koleksi, animasi frame 1-40) + 9 modul `.blend` terpisah + 11 tekstur PNG ([lihat dokumentasi detail](Aset-3D-Blender/README.md)) |
+| **Dokumentasi M9-M16** | [`M9 - M16`](M10%20-%20Storyboard%20dan%20Desain/) | DOCX, PDF, Draw.io, Markdown | Proposal Konsep A2, Logbook Tim, Flowchart & Storyboard Web, dan [Panduan Teknis & Spesifikasi Aset 3D](M10%20-%20Storyboard%20dan%20Desain/Panduan_Teknis_dan_Spesifikasi_Aset_3D.md) |
 
 ---
 
@@ -173,7 +173,7 @@ rumahsehat-bebasTBC/
 │   ├── aset_terpisah/                        # 9 modul aset 3D (Struktur, Jendela, Tirai, Furnitur, Karakter, Partikel)
 │   ├── textures/                             # 11 tekstur prosedural PNG (sRGB & bump map)
 │   └── README.md                             # Dokumentasi rinci poligon, koleksi & animasi Blender
-├── M9 - Pembentukan Tim dan Proposal/        # Proposal Konsep A2 & Logbook Tim M9–M16
+├── M9 - Pembentukan Tim dan Proposal/        # Proposal Konsep A2 & Logbook Tim M9-M16
 ├── M10 - Storyboard dan Desain/              # Flowchart, Storyboard, Wireframe (.drawio/PNG) & Panduan Teknis
 └── Proyek_Akhir_Sistem_Multimedia_TBC.pdf    # Dokumen spesifikasi tugas proyek akhir
 ```
@@ -231,7 +231,7 @@ npm run render
 
 ## Tim Pengembang
 
-Proyek ini dikembangkan oleh **Kelompok Proyek A2 — Kelas A** pada Mata Kuliah **Sistem Multimedia**, **Institut Teknologi Garut**, di bawah bimbingan **Dewi Tresnawati, M.T.**
+Proyek ini dikembangkan oleh **Kelompok Proyek A2 (Kelas A)** pada Mata Kuliah **Sistem Multimedia**, **Institut Teknologi Garut**, di bawah bimbingan **Dewi Tresnawati, M.T.**
 
 | No | Nama Lengkap | NIM | Peran | Tanggung Jawab Utama |
 | :-: | :--- | :---: | :--- | :--- |
@@ -246,9 +246,9 @@ Proyek ini dikembangkan oleh **Kelompok Proyek A2 — Kelas A** pada Mata Kuliah
 
 ## Sumber Rujukan
 
-- **Kementerian Kesehatan Republik Indonesia (Kemenkes RI)** — Program Nasional Penanggulangan Tuberkulosis (*TOSS TBC: Temukan Obati Sampai Sembuh*)
-- **World Health Organization (WHO)** — *Tuberculosis Fact Sheets & Infection Prevention and Control Guidelines*
-- **Puskesmas Kabupaten Garut** — Informasi layanan deteksi dini dan pengobatan TBC gratis
+- **Kementerian Kesehatan Republik Indonesia (Kemenkes RI):** Program Nasional Penanggulangan Tuberkulosis (*TOSS TBC: Temukan Obati Sampai Sembuh*)
+- **World Health Organization (WHO):** *Tuberculosis Fact Sheets & Infection Prevention and Control Guidelines*
+- **Puskesmas Kabupaten Garut:** Informasi layanan deteksi dini dan pengobatan TBC gratis
 
 ---
 
@@ -256,5 +256,5 @@ Proyek ini dikembangkan oleh **Kelompok Proyek A2 — Kelas A** pada Mata Kuliah
   <p>
     <strong>Rumah Sehat Bebas TBC</strong> · Sistem Multimedia (Kelas A · Proyek A2) · Institut Teknologi Garut
   </p>
-  <sub>Dibangun dengan semangat edukasi kesehatan masyarakat bebas stigma — <em>Temukan, Obati, Sampai Sembuh (TOSS TBC)</em>.</sub>
+  <sub>Dibangun dengan semangat edukasi kesehatan masyarakat bebas stigma: <em>Temukan, Obati, Sampai Sembuh (TOSS TBC)</em>.</sub>
 </div>
