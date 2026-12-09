@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react'
 import { Volume2, VolumeX, Globe, ArrowLeft, ArrowRight, ChevronRight } from 'lucide-react'
-import { UI_TEXT } from '../data/content'
+import { getUiCopy } from '../data/contentSu'
 import { playClickSfx } from '../utils/sound'
 import BrandLogo from './BrandLogo'
 
 export default function Navbar({ lang, setLang, muted, setMuted, viewMode, onOpenView }) {
-  const t = UI_TEXT[lang]
+  const ui = getUiCopy(lang)
   const [mobileOpen, setMobileOpen] = useState(false)
   const isLight = viewMode !== 'tour'
 
@@ -23,15 +23,15 @@ export default function Navbar({ lang, setLang, muted, setMuted, viewMode, onOpe
   }, [mobileOpen])
 
   const navItems = [
-    { id: 'ringkasan', label: 'Beranda' },
-    { id: 'tour', label: 'Tur 3D' },
-    { id: 'materi', label: t.nav.materi },
-    { id: 'perbandingan', label: 'Perbandingan' },
-    { id: 'mitos', label: t.nav.mitos },
-    { id: 'cek-rumah', label: t.nav.cek },
-    { id: 'video', label: t.nav.video },
-    { id: 'sumber', label: t.nav.sumber },
-    { id: 'tim', label: 'Tim' },
+    { id: 'ringkasan', label: ui.nav.ringkasan },
+    { id: 'tour', label: ui.nav.tour },
+    { id: 'materi', label: ui.nav.materi },
+    { id: 'perbandingan', label: ui.nav.perbandingan },
+    { id: 'mitos', label: ui.nav.mitos },
+    { id: 'cek-rumah', label: ui.nav.cek },
+    { id: 'video', label: ui.nav.video },
+    { id: 'sumber', label: ui.nav.sumber },
+    { id: 'tim', label: ui.nav.tim },
   ]
 
   const selectView = (id) => {
@@ -59,7 +59,7 @@ export default function Navbar({ lang, setLang, muted, setMuted, viewMode, onOpe
         <button
           type="button"
           onClick={() => selectView('ringkasan')}
-          aria-label="Rumah Sehat Bebas TBC: Beranda"
+          aria-label={ui.brandAria}
           className={`pointer-events-auto group flex shrink-0 items-center transition-all duration-200 hover:opacity-90 ${
             isLight
               ? 'py-1'
@@ -109,7 +109,7 @@ export default function Navbar({ lang, setLang, muted, setMuted, viewMode, onOpe
               playClickSfx(muted)
               setLang(lang === 'id' ? 'su' : 'id')
             }}
-            title="Ganti Bahasa Indonesia / Sunda"
+            title={ui.nav.langSwitchTitle}
             className={`inline-flex items-center gap-1 font-medium text-[#181D27] transition hover:bg-[#F5F5F5] ${
               isLight
                 ? 'rounded-md px-2 py-1.5 text-xs sm:px-2.5'
@@ -129,7 +129,7 @@ export default function Navbar({ lang, setLang, muted, setMuted, viewMode, onOpe
               setMuted(next)
               if (!next) playClickSfx(false)
             }}
-            aria-label={muted ? 'Aktifkan Audio' : 'Senyapkan Audio'}
+            aria-label={muted ? ui.nav.unmuteAria : ui.nav.muteAria}
             className={`inline-flex items-center gap-1.5 font-medium transition ${
               isLight
                 ? 'rounded-md px-2 py-1.5 text-xs sm:px-2.5'
@@ -143,7 +143,7 @@ export default function Navbar({ lang, setLang, muted, setMuted, viewMode, onOpe
             }`}
           >
             {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-            <span className="hidden sm:inline">{muted ? 'Off' : 'Audio'}</span>
+            <span className="hidden sm:inline">{muted ? ui.nav.audioOff : ui.nav.audioOn}</span>
           </button>
 
           {/* Back to Landing Page Pill (only shown inside 3D Tour) */}
@@ -156,7 +156,7 @@ export default function Navbar({ lang, setLang, muted, setMuted, viewMode, onOpe
                 className="group inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-medium text-[#00172F] transition hover:bg-[#ECFDF3] hover:text-[#009E4F] sm:gap-1.5 sm:px-3 sm:text-xs"
               >
                 <ArrowLeft className="h-3.5 w-3.5 text-[#00C763] transition-transform duration-200 group-hover:-translate-x-0.5" />
-                <span>Beranda</span>
+                <span>{ui.nav.backHome}</span>
               </button>
             </>
           )}
@@ -169,7 +169,7 @@ export default function Navbar({ lang, setLang, muted, setMuted, viewMode, onOpe
                 playClickSfx(muted)
                 setMobileOpen((v) => !v)
               }}
-              aria-label="Menu Navigasi"
+              aria-label={ui.nav.mobileMenuAria}
               aria-expanded={mobileOpen}
               className="inline-flex h-10 w-10 flex-col items-center justify-center gap-[5px] rounded-md text-[#0A0D12] transition hover:bg-[#F5F5F5] lg:hidden"
             >
@@ -241,14 +241,14 @@ export default function Navbar({ lang, setLang, muted, setMuted, viewMode, onOpe
                   onClick={() => selectView('cek-rumah')}
                   className="py-2 text-[12.5px] font-medium text-[#0A0D12] transition-colors hover:text-[#009E4F]"
                 >
-                  Cek Kondisi Rumah
+                  {ui.nav.mobileCek}
                 </button>
                 <button
                   type="button"
                   onClick={() => selectView('tour')}
                   className="group inline-flex items-center gap-2 rounded-full bg-[#01EA75] px-[18px] py-2 text-[12.5px] font-medium text-[#00172F] transition hover:brightness-95"
                 >
-                  <span>Mulai Tur Rumah 3D</span>
+                  <span>{ui.nav.mobileStartTour}</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </button>
               </div>

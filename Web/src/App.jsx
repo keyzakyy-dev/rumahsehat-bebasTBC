@@ -4,6 +4,7 @@ import BrandLogo from './components/BrandLogo'
 import EditorialAfterSection from './components/EditorialAfterSection'
 import MateriTbcPage from './components/MateriTbcPage'
 import { stopSpeaking } from './utils/sound'
+import { getUiCopy } from './data/contentSu'
 
 const loadScrollytellingStage = () => import('./components/ScrollytellingStage')
 const ScrollytellingStage = lazy(loadScrollytellingStage)
@@ -44,6 +45,12 @@ export default function App() {
   }, [])
 
   useEffect(() => () => clearTimers(), [clearTimers])
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = lang === 'su' ? 'su' : 'id'
+    }
+  }, [lang])
 
   // Sync browser Back/Forward with #materi hash
   useEffect(() => {
@@ -212,6 +219,7 @@ export default function App() {
   const isCoveringToTour =
     transition.active && transition.direction === 'to-tour' && transition.phase === 'cover'
 
+  const ui = getUiCopy(lang)
   const navbarViewMode = isTourMode ? 'tour' : isMateriMode ? 'materi' : activeSection
 
   return (
@@ -239,7 +247,7 @@ export default function App() {
             fallback={
               <div className="h-dvh-safe flex w-full flex-col items-center justify-center bg-[#131632] px-6 text-center text-white">
                 <div className="h-7 w-7 animate-spin rounded-full border-2 border-white/20 border-t-[#01EA75]" />
-                <p className="mt-3 text-xs font-medium text-white/80">Menyiapkan diorama rumah 3D...</p>
+                <p className="mt-3 text-xs font-medium text-white/80">{ui.app.loading3d}</p>
               </div>
             }
           >
@@ -253,7 +261,7 @@ export default function App() {
           </Suspense>
         ) : isMateriMode ? (
           /* Dedicated Post Page: 2 Materi Teks + 2 Video Animasi Karakter */
-          <MateriTbcPage muted={muted} onOpenView={handleOpenView} />
+          <MateriTbcPage lang={lang} muted={muted} onOpenView={handleOpenView} />
         ) : (
           /* Primary VIDA-Style Landing Page with automatic scroll-spy */
           <EditorialAfterSection

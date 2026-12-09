@@ -17,7 +17,14 @@ import {
   CheckCircle2,
   ArrowUp,
 } from 'lucide-react'
-import { EDITORIAL_KPIS, COMPARISON_ROWS, FAQ_ITEMS } from '../data/content'
+import {
+  getUiCopy,
+  getEditorialKpis,
+  getComparisonRows,
+  getFaqItems,
+  COMPARISON_DETAILS_SU,
+  HERO_MOCKUP_NOTES_SU,
+} from '../data/contentSu'
 import MitosFaktaSection from './MitosFaktaSection'
 import CekRumahSection from './CekRumahSection'
 import VideoSection from './VideoSection'
@@ -159,7 +166,23 @@ export default function EditorialAfterSection({
   const programmaticUntilRef = useRef(0)
   const lastReportedRef = useRef('ringkasan')
 
-  const mockupFrame = HERO_MOCKUP_FRAMES[mockupFrameIdx] || HERO_MOCKUP_FRAMES[0]
+  const ui = getUiCopy(lang)
+  const kpis = getEditorialKpis(lang)
+  const comparisonRows = getComparisonRows(lang)
+  const comparisonDetails = lang === 'su' ? COMPARISON_DETAILS_SU : COMPARISON_DETAILS
+  const faqItems = getFaqItems(lang)
+  const rawMockupFrame = HERO_MOCKUP_FRAMES[mockupFrameIdx] || HERO_MOCKUP_FRAMES[0]
+  const mockupFrame =
+    lang === 'su'
+      ? {
+          ...rawMockupFrame,
+          note:
+            mockupFrameIdx === 4
+              ? 'Nyaluyukeun pilar sapopoe pikeun panangtayungan imah.'
+              : HERO_MOCKUP_NOTES_SU[Math.min(mockupFrameIdx, HERO_MOCKUP_NOTES_SU.length - 1)] ||
+                rawMockupFrame.note,
+        }
+      : rawMockupFrame
 
   // Idle autoplay showcase loop for the non-interactive hero preview mockup
   useEffect(() => {
@@ -355,15 +378,17 @@ export default function EditorialAfterSection({
                 className="vida-hero-in font-display text-[36px] font-medium leading-[1.12] tracking-[-0.02em] text-[#0A0D12] sm:text-[48px] lg:text-[54px]"
                 style={{ '--hero-delay': '0ms' }}
               >
-                Rumah <span className="text-[#00C763]">aman</span>,<br />
-                bebas dari <span className="text-[#00C763]">TBC</span>
+                {ui.hero.titleLine1Prefix}
+                <span className="text-[#00C763]">{ui.hero.titleLine1Accent}</span>,<br />
+                {ui.hero.titleLine2Prefix}
+                <span className="text-[#00C763]">{ui.hero.titleLine2Accent}</span>
               </h1>
 
               <p
                 className="vida-hero-in mt-4 max-w-lg text-[16px] font-normal leading-[1.6] text-[#535862] sm:text-[17px]"
                 style={{ '--hero-delay': '150ms' }}
               >
-                Edukasi visual 3D interaktif untuk hunian sehat dan pencegahan TBC.
+                {ui.hero.subtitle}
               </p>
 
               {/* VIDA 2-Column Clean Typographic Hero Metrics */}
@@ -373,18 +398,18 @@ export default function EditorialAfterSection({
               >
                 <div>
                   <p className="whitespace-nowrap font-display text-[32px] font-medium tracking-[-0.02em] tabular-nums text-[#00172F] sm:text-[38px] lg:text-[42px]">
-                    <CountUpStat prefix="≥ " target={2} suffix=" Mgg" duration={850} delay={320} />
+                    <CountUpStat prefix="≥ " target={2} suffix={ui.hero.stat1Suffix} duration={850} delay={320} />
                   </p>
                   <p className="mt-1 text-[13px] font-normal leading-relaxed text-[#535862] sm:text-xs">
-                    batuk berdahak segera periksa ke Puskesmas.
+                    {ui.hero.stat1Desc}
                   </p>
                 </div>
                 <div>
                   <p className="whitespace-nowrap font-display text-[32px] font-medium tracking-[-0.02em] tabular-nums text-[#00172F] sm:text-[38px] lg:text-[42px]">
-                    <CountUpStat target={5} suffix=" Pilar" duration={950} delay={420} />
+                    <CountUpStat target={5} suffix={ui.hero.stat2Suffix} duration={950} delay={420} />
                   </p>
                   <p className="mt-1 text-[13px] font-normal leading-relaxed text-[#535862] sm:text-xs">
-                    langkah praktis rumah sehat bebas stigma.
+                    {ui.hero.stat2Desc}
                   </p>
                 </div>
               </div>
@@ -395,7 +420,7 @@ export default function EditorialAfterSection({
                 style={{ '--hero-delay': '430ms' }}
               >
                 <p className="text-[11.5px] font-normal uppercase tracking-[0.18em] text-[#535862] sm:text-[11px]">
-                  Rujukan resmi
+                  {ui.hero.refLabel}
                 </p>
                 <div
                   className="vida-marquee-mask relative mt-3 w-full max-w-full overflow-hidden py-1"
@@ -450,7 +475,7 @@ export default function EditorialAfterSection({
                   }}
                   className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#01EA75] px-6 py-3.5 text-[15px] font-medium text-[#00172F] transition hover:brightness-95 sm:py-3 sm:text-sm"
                 >
-                  <span>Mulai Tur Rumah 3D</span>
+                  <span>{ui.hero.ctaTour}</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </button>
               </div>
@@ -471,7 +496,7 @@ export default function EditorialAfterSection({
                     <span className="h-2.5 w-2.5 rounded-full bg-[#27C93F]" />
                   </div>
                   <span className="truncate text-[10.5px] font-normal text-[#535862] sm:text-[11px]">
-                    Pratinjau · 5 Pilar Rumah Sehat
+                    {ui.hero.mockupBar}
                   </span>
                   <span className="hidden w-10 sm:block" />
                 </div>
@@ -486,14 +511,14 @@ export default function EditorialAfterSection({
                       className="vida-mockup-item-in border-b border-[#EAECF0] px-1 pb-2.5"
                       style={{ '--item-delay': '520ms' }}
                     >
-                      <p className="text-xs font-medium text-[#00172F]">Daftar Pilar Hunian</p>
+                      <p className="text-xs font-medium text-[#00172F]">{ui.hero.mockupListTitle}</p>
                       <p className="mt-0.5 text-[11px] font-normal text-[#535862]">
-                        Simulasi otomatis lima kebiasaan kunci rumah sehat
+                        {ui.hero.mockupListDesc}
                       </p>
                     </div>
 
                     <div className="mt-2.5 space-y-1.5 sm:mt-3 sm:space-y-2">
-                      {COMPARISON_ROWS.map((row, idx) => {
+                      {comparisonRows.map((row, idx) => {
                         const Icon = COMPARISON_ICONS[idx] || ShieldCheck
                         const active = idx < mockupFrame.activeCount
                         const isScanning = idx === mockupFrame.scanningIdx
@@ -561,7 +586,7 @@ export default function EditorialAfterSection({
                         style={{ '--item-delay': '720ms' }}
                       >
                         <span className="text-[10px] font-medium uppercase tracking-[0.16em] text-[#535862]">
-                          Status Udara
+                          {ui.hero.mockupAirLabel}
                         </span>
                         <span className="inline-flex h-2 w-2 rounded-full bg-[#01EA75] animate-pulse" />
                       </div>
@@ -610,7 +635,7 @@ export default function EditorialAfterSection({
                         }`}
                       />
                       <span>
-                        {mockupFrame.score === 100 ? 'Kondisi Rumah Optimal' : 'Simulasi Pilar Aktif'}
+                        {mockupFrame.score === 100 ? ui.hero.mockupOptimal : ui.hero.mockupSimulating}
                       </span>
                     </div>
                   </div>
@@ -629,7 +654,7 @@ export default function EditorialAfterSection({
             className="vida-aurora-bg rounded-[24px] border border-[#EAECF0] p-6 sm:rounded-[32px] sm:p-8 lg:p-10"
           >
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-3 sm:gap-6 lg:gap-8">
-              {EDITORIAL_KPIS.map((kpi, idx) => (
+              {kpis.map((kpi, idx) => (
                 <Reveal
                   key={kpi.value}
                   delay={160 + idx * 170}
@@ -641,11 +666,11 @@ export default function EditorialAfterSection({
                 >
                   <p className="font-display text-[32px] font-normal tracking-[-0.02em] tabular-nums text-[#00172F] md:text-[38px] lg:text-[46px]">
                     {idx === 0 ? (
-                      <CountUpStat prefix="≥ " target={2} suffix=" Minggu" duration={900} delay={160} />
+                      <CountUpStat prefix="≥ " target={2} suffix={ui.hero.kpi0Suffix} duration={900} delay={160} />
                     ) : idx === 1 ? (
-                      <CountUpStat target={5} suffix=" Langkah" duration={1050} delay={300} />
+                      <CountUpStat target={5} suffix={ui.hero.kpi1Suffix} duration={1050} delay={300} />
                     ) : (
-                      <CountUpStat target={100} suffix="% Gratis" duration={1250} delay={420} />
+                      <CountUpStat target={100} suffix={ui.hero.kpi2Suffix} duration={1250} delay={420} />
                     )}
                   </p>
                   <p className="mt-2 text-sm font-normal leading-relaxed text-[#535862] sm:mt-2.5">
@@ -666,16 +691,16 @@ export default function EditorialAfterSection({
         <div className="mx-auto max-w-[1280px] px-4 sm:px-8">
           <Reveal className="mx-auto max-w-2xl text-center">
             <h2 className="font-display text-[28px] font-normal leading-[1.16] tracking-[-0.02em] text-[#0A0D12] sm:text-[38px] lg:text-[40px]">
-              Rumah kurang sehat
+              {ui.compare.headingTop}
               <br />
-              <span className="text-[#535862]">vs</span>
+              <span className="text-[#535862]">{ui.compare.headingVs}</span>
               <br />
-              <span className="text-[#00C763]">rumah sehat bebas TBC</span>
+              <span className="text-[#00C763]">{ui.compare.headingBottom}</span>
             </h2>
 
             {/* VIDA Signature Centered Segmented Pill Bar (Active: Crisp Elevated White + Mint Ring) */}
             <div className="no-print mt-6 inline-flex max-w-full flex-wrap justify-center gap-1 rounded-2xl border border-[#EAECF0] bg-[#EAECF0]/70 p-1.5 sm:mt-7 md:rounded-full">
-              {COMPARISON_ROWS.map((row, idx) => {
+              {comparisonRows.map((row, idx) => {
                 const isActive = activeCompareIdx === idx
                 return (
                   <button
@@ -691,7 +716,7 @@ export default function EditorialAfterSection({
                         : 'font-normal text-[#535862] hover:text-[#0A0D12]'
                     }`}
                   >
-                    {COMPARISON_DETAILS[idx]?.shortTab || row.aspect}
+                    {comparisonDetails[idx]?.shortTab || row.aspect}
                   </button>
                 )
               })}
@@ -700,8 +725,8 @@ export default function EditorialAfterSection({
 
           {/* Single Clean 32px-Radius VIDA 2-Column Split Showcase (Zero Nested Box Clutter) */}
           {(() => {
-            const activeRow = COMPARISON_ROWS[activeCompareIdx] || COMPARISON_ROWS[0]
-            const activeDetail = COMPARISON_DETAILS[activeCompareIdx] || COMPARISON_DETAILS[0]
+            const activeRow = comparisonRows[activeCompareIdx] || comparisonRows[0]
+            const activeDetail = comparisonDetails[activeCompareIdx] || comparisonDetails[0]
             const ActiveIcon = COMPARISON_ICONS[activeCompareIdx] || ShieldCheck
 
             return (
@@ -726,7 +751,7 @@ export default function EditorialAfterSection({
                       <div className="mt-6 border-t border-[#EAECF0] pt-5 sm:mt-8 sm:pt-6">
                         <p className="inline-flex items-center gap-2 text-xs font-medium tracking-[0.02em] text-[#D92D20]">
                           <span className="h-1.5 w-1.5 rounded-full bg-[#D92D20]" />
-                          <span>Kondisi Berisiko</span>
+                          <span>{ui.compare.riskBadge}</span>
                         </p>
                         <p className="mt-2.5 font-display text-base font-normal leading-snug tracking-[-0.01em] text-[#181D27] sm:mt-3 sm:text-lg">
                           {activeRow.bad}
@@ -740,16 +765,16 @@ export default function EditorialAfterSection({
                     {/* VIDA Circular Arrow Controls + Minimal Counter */}
                     <div className="no-print mt-6 flex items-center justify-between border-t border-[#EAECF0] pt-4 sm:mt-8 sm:pt-5">
                       <span className="font-display text-xs font-normal tracking-[0.16em] tabular-nums text-[#535862]">
-                        0{activeCompareIdx + 1} / 0{COMPARISON_ROWS.length}
+                        0{activeCompareIdx + 1} / 0{comparisonRows.length}
                       </span>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => {
                             playClickSfx(muted)
-                            setActiveCompareIdx((i) => (i - 1 + COMPARISON_ROWS.length) % COMPARISON_ROWS.length)
+                            setActiveCompareIdx((i) => (i - 1 + comparisonRows.length) % comparisonRows.length)
                           }}
-                          aria-label="Aspek Sebelumnya"
+                          aria-label={ui.compare.prevAria}
                           className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D5D7DA] bg-white text-[#0A0D12] transition hover:border-[#00172F] hover:bg-[#F9FAFB]"
                         >
                           <ChevronLeft className="h-4 w-4" />
@@ -758,9 +783,9 @@ export default function EditorialAfterSection({
                           type="button"
                           onClick={() => {
                             playClickSfx(muted)
-                            setActiveCompareIdx((i) => (i + 1) % COMPARISON_ROWS.length)
+                            setActiveCompareIdx((i) => (i + 1) % comparisonRows.length)
                           }}
-                          aria-label="Aspek Berikutnya"
+                          aria-label={ui.compare.nextAria}
                           className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D5D7DA] bg-white text-[#0A0D12] transition hover:border-[#00172F] hover:bg-[#F9FAFB]"
                         >
                           <ChevronRight className="h-4 w-4" />
@@ -801,12 +826,12 @@ export default function EditorialAfterSection({
                         }}
                         className="group inline-flex items-center gap-2 text-sm font-medium text-[#00C763] transition hover:text-[#009E4F]"
                       >
-                        <span>Lihat di Tur Rumah 3D</span>
+                        <span>{ui.compare.viewIn3d}</span>
                         <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                       </button>
 
                       <span className="text-xs text-[#535862]">
-                        Interaktif di diorama 3D
+                        {ui.compare.interactiveHint}
                       </span>
                     </div>
                   </div>
@@ -832,10 +857,11 @@ export default function EditorialAfterSection({
             {/* Left Sticky Editorial Header */}
             <Reveal variant="left" className="min-w-0 lg:col-span-4">
               <h2 className="font-display text-[28px] font-normal leading-[1.16] tracking-[-0.02em] text-[#0A0D12] sm:text-[36px] lg:text-[38px]">
-                Pertanyaan yang sering <span className="text-[#00C763]">diajukan</span>
+                {ui.faq.headingPrefix}
+                <span className="text-[#00C763]">{ui.faq.headingAccent}</span>
               </h2>
               <p className="mt-2.5 text-sm font-normal leading-relaxed text-[#535862] sm:mt-3">
-                Informasi singkat seputar pencegahan dan pemeriksaan TBC.
+                {ui.faq.desc}
               </p>
             </Reveal>
 
@@ -846,7 +872,7 @@ export default function EditorialAfterSection({
               className="min-w-0 overflow-hidden rounded-[24px] border border-[#EAECF0] bg-white px-4 py-1.5 shadow-[0_20px_56px_rgba(16,24,40,0.05)] sm:rounded-[32px] sm:px-8 sm:py-3 lg:col-span-8 lg:px-9"
             >
               <div className="divide-y divide-[#EAECF0]">
-                {FAQ_ITEMS.map((item, idx) => {
+                {faqItems.map((item, idx) => {
                   const isOpen = openFaq === idx
                   return (
                     <div key={item.q} className="py-1">
@@ -913,7 +939,7 @@ export default function EditorialAfterSection({
             <div className="relative flex flex-col justify-between gap-5 sm:gap-6 lg:flex-row lg:items-center">
               <div className="max-w-xl">
                 <h3 className="font-display text-xl font-normal leading-[1.24] tracking-[-0.018em] text-[#00172F] sm:text-3xl">
-                  Bagikan panduan rumah sehat ini
+                  {ui.faq.shareTitle}
                 </h3>
               </div>
               <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
@@ -927,7 +953,7 @@ export default function EditorialAfterSection({
                   ) : (
                     <Link2 className="h-4 w-4 text-[#009E4F]" />
                   )}
-                  <span>{copied ? 'Tautan Tersalin' : 'Salin Tautan'}</span>
+                  <span>{copied ? ui.faq.copied : ui.faq.copyLink}</span>
                 </button>
                 <button
                   type="button"
@@ -938,7 +964,7 @@ export default function EditorialAfterSection({
                   className="inline-flex items-center justify-center gap-2 rounded-full border border-[#D5D7DA] bg-white/80 px-5 py-3 text-xs font-normal text-[#414651] transition hover:border-[#00C763] hover:bg-white hover:text-[#00172F] sm:text-sm"
                 >
                   <Printer className="h-4 w-4" />
-                  <span>Cetak / Simpan PDF</span>
+                  <span>{ui.faq.printPdf}</span>
                 </button>
               </div>
             </div>
@@ -947,7 +973,7 @@ export default function EditorialAfterSection({
       </section>
 
       {/* === BAND 8: 6-ROLE TEAM MEMBERS SHOWCASE === */}
-      <TimSection />
+      <TimSection lang={lang} />
 
       {/* === CLEAN LIGHT EDITORIAL FOOTER (Matches Minimalist Landing Page System) === */}
       <footer className="overflow-x-clip border-t border-[#EAECF0] bg-white pt-12 pb-20 text-[#181D27] sm:pt-14 sm:pb-10">
@@ -959,7 +985,7 @@ export default function EditorialAfterSection({
                 <button
                   type="button"
                   onClick={() => jumpToSection('ringkasan')}
-                  aria-label="Kembali ke atas: Rumah Sehat Bebas TBC"
+                  aria-label={ui.footer.backToTop}
                   className="group inline-flex items-center transition hover:opacity-90"
                 >
                   <BrandLogo variant="light" />
@@ -973,19 +999,17 @@ export default function EditorialAfterSection({
               </div>
 
               <p className="mt-4 max-w-sm text-sm font-normal leading-relaxed text-[#535862]">
-                Platform edukasi web 3D dari Institut Teknologi Garut untuk membangun hunian sehat
-                dan menghapus stigma TBC.
+                {ui.footer.about}
               </p>
 
               <p className="mt-3 max-w-sm text-xs font-normal leading-relaxed text-[#8E95A2]">
-                Bersifat edukatif, bukan pengganti layanan medis. Periksa gratis ke Puskesmas bila
-                batuk berdahak 2 minggu atau lebih.
+                {ui.footer.disclaimer}
               </p>
             </Reveal>
 
             {/* Col 2: Quick Section Navigation */}
             <Reveal delay={150} className="no-print lg:col-span-2">
-              <p className="font-display text-sm font-medium text-[#00172F]">Navigasi</p>
+              <p className="font-display text-sm font-medium text-[#00172F]">{ui.footer.navTitle}</p>
               <ul className="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-2.5 text-sm font-normal text-[#535862] sm:block sm:space-y-2.5">
                 <li>
                   <button
@@ -996,7 +1020,7 @@ export default function EditorialAfterSection({
                     }}
                     className="group inline-flex items-center gap-1.5 font-medium text-[#009E4F] transition hover:text-[#00C763]"
                   >
-                    <span>Tur Rumah 3D</span>
+                    <span>{ui.footer.navTour}</span>
                     <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </button>
                 </li>
@@ -1010,17 +1034,17 @@ export default function EditorialAfterSection({
                       }}
                       className="transition hover:text-[#00172F]"
                     >
-                      Materi TBC
+                      {ui.footer.navMateri}
                     </button>
                   </li>
                 )}
                 {[
-                  { id: 'perbandingan', label: 'Perbandingan' },
-                  { id: 'mitos', label: 'Mitos vs Fakta' },
-                  { id: 'cek-rumah', label: 'Cek Rumah' },
-                  { id: 'video', label: 'Video Edukasi' },
-                  { id: 'sumber', label: 'Tanya Jawab' },
-                  { id: 'tim', label: 'Tim Pengembang' },
+                  { id: 'perbandingan', label: ui.footer.navCompare },
+                  { id: 'mitos', label: ui.footer.navMitos },
+                  { id: 'cek-rumah', label: ui.footer.navCek },
+                  { id: 'video', label: ui.footer.navVideo },
+                  { id: 'sumber', label: ui.footer.navFaq },
+                  { id: 'tim', label: ui.footer.navTim },
                 ].map((link) => (
                   <li key={link.id}>
                     <button
@@ -1037,25 +1061,9 @@ export default function EditorialAfterSection({
 
             {/* Col 3: Clean Hairline-Divided Official References */}
             <Reveal delay={300} className="lg:col-span-5">
-              <p className="font-display text-sm font-medium text-[#00172F]">Sumber Rujukan</p>
+              <p className="font-display text-sm font-medium text-[#00172F]">{ui.footer.refTitle}</p>
               <div className="mt-3.5 divide-y divide-[#EAECF0] border-t border-[#EAECF0]">
-                {[
-                  {
-                    num: '01',
-                    org: 'Kementerian Kesehatan RI',
-                    desc: 'Pedoman Nasional & Edukasi TOSS TBC Indonesia.',
-                  },
-                  {
-                    num: '02',
-                    org: 'WHO Global TB Programme',
-                    desc: 'Panduan Pencegahan & Penularan TBC Global.',
-                  },
-                  {
-                    num: '03',
-                    org: 'Puskesmas & Dinkes Kab. Garut',
-                    desc: 'Layanan pemeriksaan dan pengobatan TBC gratis setempat.',
-                  },
-                ].map((ref) => (
+                {ui.footer.refs.map((ref) => (
                   <div key={ref.num} className="flex items-start gap-3 py-3">
                     <span className="mt-0.5 font-display text-xs font-medium tabular-nums text-[#00C763]">
                       {ref.num}
@@ -1072,9 +1080,7 @@ export default function EditorialAfterSection({
 
           {/* Bottom Copyright */}
           <div className="pt-6 pr-14 sm:pr-0">
-            <p className="text-xs leading-relaxed text-[#535862]">
-              © 2026 Proyek A2 · Rumah Sehat Bebas TBC · Institut Teknologi Garut
-            </p>
+            <p className="text-xs leading-relaxed text-[#535862]">{ui.footer.copyright}</p>
           </div>
         </div>
       </footer>
@@ -1085,8 +1091,8 @@ export default function EditorialAfterSection({
       <button
         type="button"
         onClick={handleBackToTop}
-        aria-label="Kembali ke atas"
-        title="Kembali ke atas"
+        aria-label={ui.footer.backToTop}
+        title={ui.footer.backToTop}
         tabIndex={showBackToTop ? 0 : -1}
         className={`no-print group fixed bottom-4 right-4 z-[45] flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#009E4F] shadow-[0_10px_28px_rgba(16,24,40,0.14)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#ECFDF3] sm:bottom-8 sm:right-8 sm:h-12 sm:w-12 ${
           showBackToTop

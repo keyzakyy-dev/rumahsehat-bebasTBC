@@ -11,7 +11,7 @@ import {
   PerformanceMonitor,
 } from '@react-three/drei'
 import * as THREE from 'three'
-import { ROOM_TOOLTIPS } from '../../data/content'
+import { getRoomTooltips, getUiCopy } from '../../data/contentSu'
 import { createProceduralTextures, disposeProceduralTextures } from './proceduralTextures'
 
 function detectMobile3DProfile() {
@@ -873,6 +873,7 @@ function TwilightSkyDome() {
 }
 
 function AtmosphericHouseScene({
+  lang = 'id',
   fixedMap,
   interactive,
   selectedTooltip,
@@ -880,6 +881,8 @@ function AtmosphericHouseScene({
   onNarrateTooltip,
   isMobile = false,
 }) {
+  const ui = getUiCopy(lang).tour
+  const roomTooltips = getRoomTooltips(lang)
   const tex = useMemo(() => createProceduralTextures({ isMobile }), [isMobile])
   useEffect(() => () => disposeProceduralTextures(tex), [tex])
 
@@ -1508,7 +1511,7 @@ function AtmosphericHouseScene({
 
         {/* Interactive Explore-Mode Room Pins (44px+ mobile touch hit target, docked tooltip on < lg, elevated 3D popover on lg+) */}
         {interactive &&
-          ROOM_TOOLTIPS.map((tip) => {
+          roomTooltips.map((tip) => {
             const isFixed = !!fixedMap[tip.id]
             const isOpen = selectedTooltip === tip.id
             return (
@@ -1519,7 +1522,7 @@ function AtmosphericHouseScene({
                     e.stopPropagation()
                     onSelectTooltip(isOpen ? null : tip.id)
                   }}
-                  aria-label={`${tip.name} (${isFixed ? 'Sehat' : 'Kondisi Awal'})`}
+                  aria-label={`${tip.name} (${isFixed ? ui.statusHealthy : ui.statusInitial})`}
                   className="group -m-2 flex h-12 w-12 items-center justify-center rounded-full p-2 sm:-m-1 sm:h-9 sm:w-9 sm:p-1"
                   title={tip.name}
                 >
@@ -1541,7 +1544,7 @@ function AtmosphericHouseScene({
         {interactive &&
           selectedTooltip &&
           (() => {
-            const tip = ROOM_TOOLTIPS.find((item) => item.id === selectedTooltip)
+            const tip = roomTooltips.find((item) => item.id === selectedTooltip)
             if (!tip) return null
             const isFixed = !!fixedMap[tip.id]
             return (
@@ -1571,14 +1574,14 @@ function AtmosphericHouseScene({
                             : 'bg-[#FAFAFA] text-[#535862]'
                         }`}
                       >
-                        {isFixed ? 'Aktif (Sehat)' : 'Kondisi Awal'}
+                        {isFixed ? ui.statusHealthy : ui.statusInitial}
                       </span>
                       <button
                         type="button"
                         onClick={() => onNarrateTooltip(tip)}
                         className="text-[11px] font-medium text-[#009E4F] hover:text-[#00C763]"
                       >
-                        Putar Audio
+                        {ui.playAudioShort}
                       </button>
                     </div>
                   </div>
@@ -1614,6 +1617,7 @@ function AnchorProjector({ anchor3D, enabled = true, onProjectRef }) {
 }
 
 export default function HouseDiorama3D({
+  lang = 'id',
   fixedMap,
   camPos,
   initialCamPos,
@@ -1633,6 +1637,7 @@ export default function HouseDiorama3D({
   onSelectTooltip,
   onNarrateTooltip,
 }) {
+  const ui = getUiCopy(lang).tour
   const controlsRef = useRef()
   const readyFiredRef = useRef(false)
   const [canvasDom, setCanvasDom] = useState(null)
@@ -1707,6 +1712,7 @@ export default function HouseDiorama3D({
           }
         />
         <AtmosphericHouseScene
+          lang={lang}
           fixedMap={fixedMap}
           interactive={interactive}
           selectedTooltip={selectedTooltip}
@@ -1750,9 +1756,9 @@ export default function HouseDiorama3D({
 
       {contextLost && (
         <div className="absolute inset-0 z-50 flex flex-col items-center justify-center bg-[#131632]/95 px-6 text-center text-white">
-          <p className="font-display text-base font-medium">Tampilan 3D terjeda sementara</p>
+          <p className="font-display text-base font-medium">{ui.contextLostTitle}</p>
           <p className="mt-1.5 max-w-xs text-xs leading-relaxed text-white/75">
-            Memori grafis perangkat penuh atau halaman baru kembali dibuka. Ketuk tombol di bawah untuk memuat ulang diorama 3D.
+            {ui.contextLostDesc}
           </p>
           <button
             type="button"
@@ -1762,7 +1768,7 @@ export default function HouseDiorama3D({
             }}
             className="mt-4 rounded-full bg-[#01EA75] px-5 py-2 text-xs font-medium text-[#00172F] transition active:scale-95"
           >
-            Muat Ulang Diorama 3D
+            {ui.reload3dBtn}
           </button>
         </div>
       )}

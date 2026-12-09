@@ -11,7 +11,7 @@ import {
   Maximize2,
   X,
 } from 'lucide-react'
-import { UI_TEXT, VIDEO_SCENES } from '../data/content'
+import { getUiCopy, getVideoScenes } from '../data/contentSu'
 import { playClickSfx } from '../utils/sound'
 import Reveal from './Reveal'
 
@@ -24,8 +24,9 @@ function formatClock(sec) {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`
 }
 
-export default function VideoSection({ lang, muted }) {
-  const t = UI_TEXT[lang]
+export default function VideoSection({ lang = 'id', muted }) {
+  const ui = getUiCopy(lang).video
+  const scenes = getVideoScenes(lang)
   const videoRef = useRef(null)
   const cinemaVideoRef = useRef(null)
   const [playing, setPlaying] = useState(false)
@@ -39,8 +40,8 @@ export default function VideoSection({ lang, muted }) {
   const getActiveVideo = () => (cinemaOpen ? cinemaVideoRef.current : videoRef.current)
 
   const activeChapterIdx = (() => {
-    if (time < VIDEO_SCENES[1].start) return 0
-    if (time < VIDEO_SCENES[2].start) return 1
+    if (time < scenes[1].start) return 0
+    if (time < scenes[2].start) return 1
     return 2
   })()
 
@@ -242,7 +243,7 @@ export default function VideoSection({ lang, muted }) {
           <button
             type="button"
             onClick={handleTogglePlay}
-            aria-label={time > 0 && time < duration - 0.5 ? 'Lanjutkan video' : 'Putar video edukasi'}
+            aria-label={time > 0 && time < duration - 0.5 ? ui.resumeAria : ui.playAria}
             className="group absolute inset-0 flex items-center justify-center bg-[#00172F]/10 transition hover:bg-[#00172F]/15"
           >
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#00172F] shadow-[0_14px_34px_rgba(16,24,40,0.2)] transition group-hover:scale-105 sm:h-16 sm:w-16">
@@ -293,7 +294,7 @@ export default function VideoSection({ lang, muted }) {
             type="button"
             onClick={handleTogglePlay}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F4F5FB] text-[#00172F] transition hover:bg-[#EAECF0]"
-            aria-label={playing ? 'Jeda' : 'Putar'}
+            aria-label={playing ? ui.pauseAria : ui.playBtnAria}
           >
             {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="ml-0.5 h-3.5 w-3.5" />}
           </button>
@@ -302,7 +303,7 @@ export default function VideoSection({ lang, muted }) {
             type="button"
             onClick={handleRestart}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F4F5FB] text-[#00172F] transition hover:bg-[#EAECF0]"
-            aria-label="Ulangi"
+            aria-label={ui.restartAria}
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -315,7 +316,7 @@ export default function VideoSection({ lang, muted }) {
           step={0.1}
           value={Math.min(time, duration)}
           onChange={(e) => handleSeek(parseFloat(e.target.value), false)}
-          aria-label="Progres video"
+          aria-label={ui.progressAria}
           className="order-first h-1.5 w-full cursor-pointer accent-[#00C763] sm:order-none sm:w-auto sm:flex-1"
         />
 
@@ -343,8 +344,8 @@ export default function VideoSection({ lang, muted }) {
           <button
             type="button"
             onClick={isCinema ? handleCloseCinema : handleOpenCinema}
-            aria-label={isCinema ? 'Tutup mode besar' : 'Perbesar pemutar video'}
-            title={isCinema ? 'Tutup (Esc)' : 'Perbesar pemutar'}
+            aria-label={isCinema ? ui.closeCinemaAria : ui.openCinemaAria}
+            title={isCinema ? ui.closeCinemaTitle : ui.openCinemaTitle}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F4F5FB] text-[#00172F] transition hover:bg-[#EAECF0]"
           >
             {isCinema ? <X className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
@@ -364,10 +365,12 @@ export default function VideoSection({ lang, muted }) {
           {/* 1. Clean Typographic Header */}
           <Reveal variant="left" className="min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-1">
             <h2 className="font-display text-[28px] font-normal leading-[1.16] tracking-[-0.02em] text-[#0A0D12] sm:text-[38px] lg:text-[40px]">
-              Pojok <span className="text-[#00C763]">video</span> edukasi
+              {ui.headingPrefix}
+              <span className="text-[#00C763]">{ui.headingAccent}</span>
+              {ui.headingSuffix}
             </h2>
             <p className="mt-2.5 text-sm font-normal leading-relaxed text-[#535862] sm:mt-3">
-              {t.videoDesc}
+              {ui.desc}
             </p>
           </Reveal>
 
@@ -387,7 +390,7 @@ export default function VideoSection({ lang, muted }) {
             className="min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-2"
           >
             <div className="divide-y divide-[#EAECF0] border-y border-[#EAECF0]">
-              {VIDEO_SCENES.map((sc, idx) => {
+              {scenes.map((sc, idx) => {
                 const isActive = activeChapterIdx === idx
                 const SceneIcon = icons[idx] || Wind
                 return (
@@ -448,7 +451,7 @@ export default function VideoSection({ lang, muted }) {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Pemutar Video Edukasi Diperbesar"
+            aria-label={ui.modalAria}
             onClick={handleCloseCinema}
             className="vida-panel-in fixed inset-0 z-[80] flex items-center justify-center bg-[#00172F]/80 p-3 backdrop-blur-md sm:p-8"
           >

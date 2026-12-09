@@ -8,23 +8,25 @@ import {
   XCircle,
   RotateCcw,
 } from 'lucide-react'
-import { MITOS_FAKTA } from '../data/content'
+import { getMitosFakta, getUiCopy } from '../data/contentSu'
 import { playClickSfx, playFixSfx, speakText } from '../utils/sound'
 import Reveal from './Reveal'
 
-export default function MitosFaktaSection({ muted }) {
+export default function MitosFaktaSection({ lang = 'id', muted }) {
+  const ui = getUiCopy(lang).mitos
+  const items = getMitosFakta(lang)
   const [activeIdx, setActiveIdx] = useState(0)
   // answers[id] = 'MITOS' | 'FAKTA' (the user's guess)
   const [answers, setAnswers] = useState({})
 
-  const currentItem = MITOS_FAKTA[activeIdx] || MITOS_FAKTA[0]
+  const currentItem = items[activeIdx] || items[0]
   const userChoice = answers[currentItem.id]
   const isRevealed = Boolean(userChoice)
   const isCorrect = isRevealed && userChoice === currentItem.status
   const isFakta = currentItem.status === 'FAKTA'
 
   const answeredCount = Object.keys(answers).length
-  const correctCount = MITOS_FAKTA.filter((item) => answers[item.id] === item.status).length
+  const correctCount = items.filter((item) => answers[item.id] === item.status).length
 
   const handleGuess = (choice) => {
     const right = choice === currentItem.status
@@ -35,14 +37,14 @@ export default function MitosFaktaSection({ muted }) {
 
   const goTo = (idx) => {
     playClickSfx(muted)
-    setActiveIdx((idx + MITOS_FAKTA.length) % MITOS_FAKTA.length)
+    setActiveIdx((idx + items.length) % items.length)
   }
 
   const handleSpeak = () => {
     const text = isRevealed
-      ? `${currentItem.statement} Jawabannya adalah ${currentItem.status}. ${currentItem.explanation}`
+      ? `${currentItem.statement} ${ui.ttsAnswerPrefix} ${currentItem.status}. ${currentItem.explanation}`
       : currentItem.statement
-    speakText(text, muted)
+    speakText(text, muted, undefined, lang)
   }
 
   return (
@@ -55,10 +57,12 @@ export default function MitosFaktaSection({ muted }) {
           {/* 1. Clean Section Title (Top on mobile/tablet, Left Row 1 on desktop) */}
           <Reveal variant="left" className="min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-1">
             <h2 className="font-display text-[28px] font-normal leading-[1.16] tracking-[-0.02em] text-[#0A0D12] sm:text-[38px] lg:text-[40px]">
-              Mitos vs <span className="text-[#00C763]">Fakta</span> TBC
+              {ui.headingPrefix}
+              <span className="text-[#00C763]">{ui.headingAccent}</span>
+              {ui.headingSuffix}
             </h2>
             <p className="mt-2.5 text-sm font-normal leading-relaxed text-[#535862]">
-              Uji pemahamanmu atas enam anggapan populer seputar TBC.
+              {ui.desc}
             </p>
           </Reveal>
 
@@ -72,15 +76,15 @@ export default function MitosFaktaSection({ muted }) {
               {/* Top Row: Counter + Audio + Circular Arrows */}
               <div className="flex items-center justify-between gap-3">
                 <span className="font-display text-xs font-normal tracking-[0.04em] text-[#414651] tabular-nums">
-                  Pernyataan 0{currentItem.id} / 0{MITOS_FAKTA.length}
+                  {ui.statementCounter} 0{currentItem.id} / 0{items.length}
                 </span>
 
                 <div className="flex items-center gap-1.5 sm:gap-2">
                   <button
                     type="button"
                     onClick={handleSpeak}
-                    aria-label="Putar audio pernyataan"
-                    title="Dengarkan audio"
+                    aria-label={ui.playAudioAria}
+                    title={ui.playAudioTitle}
                     className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D5D7DA] bg-white/90 text-[#00172F] transition hover:border-[#00C763] hover:text-[#00C763]"
                   >
                     <Volume2 className="h-4 w-4" />
@@ -88,7 +92,7 @@ export default function MitosFaktaSection({ muted }) {
                   <button
                     type="button"
                     onClick={() => goTo(activeIdx - 1)}
-                    aria-label="Pernyataan Sebelumnya"
+                    aria-label={ui.prevAria}
                     className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D5D7DA] bg-white/90 text-[#00172F] transition hover:border-[#00172F] hover:bg-white"
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -96,7 +100,7 @@ export default function MitosFaktaSection({ muted }) {
                   <button
                     type="button"
                     onClick={() => goTo(activeIdx + 1)}
-                    aria-label="Pernyataan Berikutnya"
+                    aria-label={ui.nextAria}
                     className="flex h-9 w-9 items-center justify-center rounded-full border border-[#D5D7DA] bg-white/90 text-[#00172F] transition hover:border-[#00172F] hover:bg-white"
                   >
                     <ChevronRight className="h-4 w-4" />
@@ -124,8 +128,8 @@ export default function MitosFaktaSection({ muted }) {
                         }`}
                       />
                       <span>
-                        {isCorrect ? 'Tepat! ' : 'Kurang tepat. '}
-                        Pernyataan ini adalah {currentItem.status}
+                        {isCorrect ? ui.correctPrefix : ui.wrongPrefix}
+                        {ui.statementIs} {currentItem.status}
                       </span>
                     </p>
                     <p className="mt-2 text-sm font-normal leading-relaxed text-[#414651] sm:mt-2.5 sm:text-[15px]">
@@ -145,18 +149,18 @@ export default function MitosFaktaSection({ muted }) {
                         onClick={() => handleGuess('MITOS')}
                         className="rounded-full border border-[#D5D7DA] bg-white px-5 py-2.5 text-sm font-medium text-[#00172F] shadow-[0_1px_2px_rgba(16,24,40,0.05)] transition hover:border-[#D92D20] hover:bg-[#D92D20] hover:text-white sm:px-6"
                       >
-                        Mitos
+                        {ui.btnMitos}
                       </button>
                       <button
                         type="button"
                         onClick={() => handleGuess('FAKTA')}
                         className="rounded-full bg-[#01EA75] px-5 py-2.5 text-sm font-medium text-[#00172F] transition hover:brightness-95 sm:px-6"
                       >
-                        Fakta
+                        {ui.btnFakta}
                       </button>
                     </div>
                     <span className="text-xs font-normal text-[#535862] sm:ml-1">
-                      Tebak dulu untuk melihat penjelasannya
+                      {ui.guessHint}
                     </span>
                   </div>
                 ) : (
@@ -166,12 +170,12 @@ export default function MitosFaktaSection({ muted }) {
                       onClick={() => goTo(activeIdx + 1)}
                       className="group inline-flex items-center gap-2 rounded-full border border-[#ABEFC6] bg-white px-5 py-2.5 text-xs font-medium text-[#00172F] shadow-[0_6px_18px_rgba(16,24,40,0.07)] transition hover:border-[#00C763] hover:bg-[#ECFDF3]/40 sm:text-sm"
                     >
-                      <span>Pernyataan Berikutnya</span>
+                      <span>{ui.nextStatement}</span>
                       <ArrowRight className="h-4 w-4 text-[#009E4F] transition-transform duration-200 group-hover:translate-x-1" />
                     </button>
 
                     <span className="text-xs font-normal text-[#535862]">
-                      Pilih pernyataan lain pada daftar
+                      {ui.pickOtherHint}
                     </span>
                   </div>
                 )}
@@ -186,7 +190,7 @@ export default function MitosFaktaSection({ muted }) {
             className="min-w-0 lg:col-span-5 lg:col-start-1 lg:row-start-2"
           >
             <div className="divide-y divide-[#EAECF0] border-y border-[#EAECF0]">
-              {MITOS_FAKTA.map((item, idx) => {
+              {items.map((item, idx) => {
                 const isActive = idx === activeIdx
                 const choice = answers[item.id]
                 const itemDone = Boolean(choice)
@@ -253,10 +257,10 @@ export default function MitosFaktaSection({ muted }) {
             {/* Subtle Progress Footer */}
             <div className="mt-4 flex items-center justify-between text-xs font-normal text-[#535862] sm:mt-5">
               <span>
-                Terjawab <strong className="font-medium text-[#00172F]">{answeredCount}</strong> /{' '}
-                {MITOS_FAKTA.length}
+                {ui.answeredLabel} <strong className="font-medium text-[#00172F]">{answeredCount}</strong> /{' '}
+                {items.length}
                 {answeredCount > 0 && (
-                  <span className="ml-2 text-[#009E4F]">({correctCount} tepat)</span>
+                  <span className="ml-2 text-[#009E4F]">({correctCount} {ui.correctSuffix})</span>
                 )}
               </span>
               {answeredCount > 0 && (
@@ -270,7 +274,7 @@ export default function MitosFaktaSection({ muted }) {
                   className="inline-flex items-center gap-1 font-medium text-[#535862] transition hover:text-[#00172F]"
                 >
                   <RotateCcw className="h-3 w-3" />
-                  <span>Ulangi</span>
+                  <span>{ui.reset}</span>
                 </button>
               )}
             </div>

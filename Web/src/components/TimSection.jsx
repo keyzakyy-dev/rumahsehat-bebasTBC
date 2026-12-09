@@ -1,6 +1,6 @@
 import React from 'react'
 import { Code2, ClipboardList, FileText, Palette, Film, Mic } from 'lucide-react'
-import { TEAM_MEMBERS } from '../data/content'
+import { getTeamMembers, getUiCopy } from '../data/contentSu'
 import Reveal from './Reveal'
 
 const ROLE_ICONS = {
@@ -94,7 +94,9 @@ function StudioPortraitPlaceholder({ initials, index }) {
   )
 }
 
-export default function TimSection() {
+export default function TimSection({ lang = 'id' }) {
+  const ui = getUiCopy(lang).tim
+  const members = getTeamMembers(lang)
   return (
     <section
       id="tim"
@@ -104,16 +106,17 @@ export default function TimSection() {
         {/* Clean Editorial Header (Zero Eyebrow) */}
         <Reveal className="max-w-2xl">
           <h2 className="font-display text-[28px] font-normal leading-[1.16] tracking-[-0.02em] text-[#0A0D12] sm:text-[38px] lg:text-[40px]">
-            Tim <span className="text-[#00C763]">pengembang</span>
+            {ui.headingPrefix}
+            <span className="text-[#00C763]">{ui.headingAccent}</span>
           </h2>
           <p className="mt-2 text-sm font-normal leading-relaxed text-[#535862] sm:mt-2.5 sm:text-base">
-            Tim di balik riset, desain antarmuka, animasi 3D, dan pengembangan platform ini.
+            {ui.desc}
           </p>
         </Reveal>
 
         {/* 3x2 Editorial Member Photo Gallery (Drop-in Ready for Real Member Portraits) */}
         <div className="mt-8 grid grid-cols-1 gap-x-6 gap-y-8 sm:mt-10 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-7 lg:gap-y-10">
-          {TEAM_MEMBERS.map((member, idx) => {
+          {members.map((member, idx) => {
             const RoleIcon = ROLE_ICONS[member.icon] || Code2
             return (
               <Reveal
@@ -175,10 +178,8 @@ export default function TimSection() {
           delay={120}
           className="vida-aurora-bg mt-10 flex flex-wrap items-center justify-between gap-2 rounded-[20px] border border-[#EAECF0] px-5 py-4 text-[11.5px] font-normal leading-relaxed text-[#414651] sm:mt-12 sm:rounded-[24px] sm:px-8 sm:text-xs"
         >
-          <span className="font-medium text-[#00172F]">
-            Sistem Multimedia · Kelas A · Proyek A2
-          </span>
-          <span>Dosen Pengampu: Dewi Tresnawati, M.T. · Institut Teknologi Garut</span>
+          <span className="font-medium text-[#00172F]">{ui.courseLabel}</span>
+          <span>{ui.lecturerLabel}</span>
         </Reveal>
       </div>
     </section>

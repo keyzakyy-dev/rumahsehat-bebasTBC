@@ -19,7 +19,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react'
-import { MATERI_POSTS } from '../data/content'
+import { getMateriPosts, getUiCopy } from '../data/contentSu'
 import { playClickSfx, speakText, stopSpeaking } from '../utils/sound'
 import BrandLogo from './BrandLogo'
 import Reveal from './Reveal'
@@ -49,7 +49,8 @@ function renderHighlightedTitle(title, highlightWord) {
  * - When `video.src` is set: full HTML5 1080p MP4 player + custom WebVTT subtitle bar + cinema modal.
  * - When `video.src` is null: clean editorial character-animation storyboard preview (interactive scenes 01-04).
  */
-function CharacterVideoPlayer({ video, postNumber, muted, onPlayStart }) {
+function CharacterVideoPlayer({ video, postNumber, muted, onPlayStart, lang = 'id' }) {
+  const ui = getUiCopy(lang)
   const videoRef = useRef(null)
   const cinemaVideoRef = useRef(null)
   const [playing, setPlaying] = useState(false)
@@ -291,10 +292,10 @@ function CharacterVideoPlayer({ video, postNumber, muted, onPlayStart }) {
         {/* Clean Concept Strip below Video Frame */}
         <div className="flex flex-col justify-between gap-2 border-t border-[#EAECF0] bg-white px-5 py-3.5 text-xs leading-relaxed text-[#535862] sm:flex-row sm:items-center sm:px-6">
           <p className="max-w-3xl">
-            <strong className="font-medium text-[#00172F]">Konsep Animasi:</strong> {video.concept}
+            <strong className="font-medium text-[#00172F]">{ui.materi.conceptLabel}</strong> {video.concept}
           </p>
           <span className="shrink-0 rounded-full bg-[#ECFDF3] px-3 py-1 text-[11px] font-medium text-[#009E4F]">
-            Wajib Subtitle ID (.vtt)
+            {ui.materi.subtitleRequired}
           </span>
         </div>
       </div>
@@ -349,7 +350,7 @@ function CharacterVideoPlayer({ video, postNumber, muted, onPlayStart }) {
           <button
             type="button"
             onClick={handleTogglePlay}
-            aria-label={time > 0 && time < duration - 0.5 ? 'Lanjutkan video' : `Putar ${video.title}`}
+            aria-label={time > 0 && time < duration - 0.5 ? ui.video.resumeAria : `${ui.video.playBtnAria} ${video.title}`}
             className="group absolute inset-0 flex items-center justify-center bg-[#00172F]/10 transition hover:bg-[#00172F]/15"
           >
             <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#00172F] shadow-[0_14px_34px_rgba(16,24,40,0.2)] transition group-hover:scale-105 sm:h-16 sm:w-16">
@@ -396,7 +397,7 @@ function CharacterVideoPlayer({ video, postNumber, muted, onPlayStart }) {
             type="button"
             onClick={handleTogglePlay}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F4F5FB] text-[#00172F] transition hover:bg-[#EAECF0]"
-            aria-label={playing ? 'Jeda' : 'Putar'}
+            aria-label={playing ? ui.video.pauseAria : ui.video.playBtnAria}
           >
             {playing ? <Pause className="h-3.5 w-3.5" /> : <Play className="ml-0.5 h-3.5 w-3.5" />}
           </button>
@@ -405,7 +406,7 @@ function CharacterVideoPlayer({ video, postNumber, muted, onPlayStart }) {
             type="button"
             onClick={handleRestart}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#F4F5FB] text-[#00172F] transition hover:bg-[#EAECF0]"
-            aria-label="Ulangi"
+            aria-label={ui.video.restartAria}
           >
             <RotateCcw className="h-3.5 w-3.5" />
           </button>
@@ -418,7 +419,7 @@ function CharacterVideoPlayer({ video, postNumber, muted, onPlayStart }) {
           step={0.1}
           value={Math.min(time, duration)}
           onChange={(e) => handleSeek(parseFloat(e.target.value))}
-          aria-label="Progres video"
+          aria-label={ui.video.progressAria}
           className="order-first h-1.5 w-full cursor-pointer accent-[#00C763] sm:order-none sm:w-auto sm:flex-1"
         />
 
@@ -448,8 +449,8 @@ function CharacterVideoPlayer({ video, postNumber, muted, onPlayStart }) {
           <button
             type="button"
             onClick={isCinema ? handleCloseCinema : handleOpenCinema}
-            aria-label={isCinema ? 'Tutup mode besar' : 'Perbesar pemutar video'}
-            title={isCinema ? 'Tutup (Esc)' : 'Perbesar pemutar'}
+            aria-label={isCinema ? ui.video.closeCinemaAria : ui.video.openCinemaAria}
+            title={isCinema ? ui.video.closeCinemaTitle : ui.video.openCinemaTitle}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F4F5FB] text-[#00172F] transition hover:bg-[#EAECF0]"
           >
             {isCinema ? <X className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
@@ -482,7 +483,9 @@ function CharacterVideoPlayer({ video, postNumber, muted, onPlayStart }) {
   )
 }
 
-export default function MateriTbcPage({ muted, onOpenView }) {
+export default function MateriTbcPage({ lang = 'id', muted, onOpenView }) {
+  const ui = getUiCopy(lang)
+  const posts = getMateriPosts(lang)
   const scrollBoxRef = useRef(null)
   const scrollContentRef = useRef(null)
   const lenisRef = useRef(null)
@@ -530,6 +533,11 @@ export default function MateriTbcPage({ muted, onOpenView }) {
   }, [muted])
 
   useEffect(() => {
+    stopSpeaking()
+    setSpeakingPostId(null)
+  }, [lang])
+
+  useEffect(() => {
     return () => stopSpeaking()
   }, [])
 
@@ -559,9 +567,14 @@ export default function MateriTbcPage({ muted, onOpenView }) {
     playClickSfx(muted)
     if (muted) return
     setSpeakingPostId(post.id)
-    speakText(post.narrationText, muted, () => {
-      setSpeakingPostId((curr) => (curr === post.id ? null : curr))
-    })
+    speakText(
+      post.narrationText,
+      muted,
+      () => {
+        setSpeakingPostId((curr) => (curr === post.id ? null : curr))
+      },
+      lang
+    )
   }
 
   const handleVideoPlayStart = () => {
@@ -597,7 +610,7 @@ export default function MateriTbcPage({ muted, onOpenView }) {
                   className="group inline-flex items-center gap-2 rounded-full bg-[#F4F5FB] px-3.5 py-1.5 text-xs font-medium text-[#00172F] transition hover:bg-[#ECFDF3] hover:text-[#009E4F]"
                 >
                   <ArrowLeft className="h-3.5 w-3.5 text-[#00C763] transition-transform duration-200 group-hover:-translate-x-0.5" />
-                  <span>Kembali ke Beranda</span>
+                  <span>{ui.materi.backHome}</span>
                 </button>
               </div>
 
@@ -607,23 +620,24 @@ export default function MateriTbcPage({ muted, onOpenView }) {
                   className="vida-hero-in font-display text-[32px] font-medium leading-[1.14] tracking-[-0.02em] text-[#0A0D12] sm:text-[42px] lg:text-[48px]"
                   style={{ '--hero-delay': '100ms' }}
                 >
-                  Kenali <span className="text-[#00C763]">gejala dini</span> & praktikkan{' '}
-                  <span className="text-[#00C763]">etika batuk</span> di rumah
+                  {ui.materi.h1Part1}
+                  <span className="text-[#00C763]">{ui.materi.h1Accent1}</span>
+                  {ui.materi.h1Part2}
+                  <span className="text-[#00C763]">{ui.materi.h1Accent2}</span>
+                  {ui.materi.h1Part3}
                 </h1>
                 <p
                   className="vida-hero-in mt-4 max-w-2xl text-[15px] font-normal leading-[1.68] text-[#535862] sm:text-[17px]"
                   style={{ '--hero-delay': '200ms' }}
                 >
-                  Dua pembahasan praktis dilengkapi video animasi karakter untuk membantu keluarga
-                  dan pelajar mengenali tanda awal TBC serta memutus penularan lewat kebiasaan
-                  harian.
+                  {ui.materi.introDesc}
                 </p>
 
                 <div
                   className="vida-hero-in mt-6 flex flex-wrap items-center gap-2.5"
                   style={{ '--hero-delay': '280ms' }}
                 >
-                  {MATERI_POSTS.map((post) => (
+                  {posts.map((post) => (
                     <button
                       key={post.id}
                       type="button"
@@ -642,7 +656,7 @@ export default function MateriTbcPage({ muted, onOpenView }) {
 
               {/* 2 Materi Posts flowing linearly in 1 clean editorial column */}
               <div className="mt-12 divide-y divide-[#EAECF0] border-t border-[#EAECF0] sm:mt-14">
-                {MATERI_POSTS.map((post) => {
+                {posts.map((post) => {
                   const isSpeaking = speakingPostId === post.id
 
                   return (
@@ -656,7 +670,7 @@ export default function MateriTbcPage({ muted, onOpenView }) {
                         <div className="max-w-2xl">
                           <div className="flex flex-wrap items-center gap-2.5 text-xs">
                             <span className="inline-flex items-center rounded-full bg-[#ECFDF3] px-3 py-1 font-display font-medium tabular-nums text-[#009E4F]">
-                              Materi {post.number}
+                              {ui.materi.materiBadge} {post.number}
                             </span>
                             <span className="font-medium text-[#535862]">{post.category}</span>
                             <span className="text-[#D5D7DA]">·</span>
@@ -675,7 +689,7 @@ export default function MateriTbcPage({ muted, onOpenView }) {
                           type="button"
                           onClick={() => handleToggleNarration(post)}
                           disabled={muted}
-                          title={muted ? 'Audio sedang disenyapkan di bilah atas' : 'Dengarkan ringkasan materi'}
+                          title={muted ? ui.materi.mutedTooltip : ui.materi.listenTooltip}
                           className={`inline-flex w-fit shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-xs font-medium transition ${
                             muted
                               ? 'cursor-not-allowed bg-[#F2F4F7] text-[#98A2B3]'
@@ -689,7 +703,7 @@ export default function MateriTbcPage({ muted, onOpenView }) {
                           ) : (
                             <Volume2 className="h-3.5 w-3.5 text-[#00C763]" />
                           )}
-                          <span>{isSpeaking ? 'Hentikan Audio' : 'Dengarkan Ringkasan'}</span>
+                          <span>{isSpeaking ? ui.materi.stopAudio : ui.materi.listenAudio}</span>
                         </button>
                       </Reveal>
 
@@ -699,6 +713,7 @@ export default function MateriTbcPage({ muted, onOpenView }) {
                           video={post.video}
                           postNumber={post.number}
                           muted={muted}
+                          lang={lang}
                           onPlayStart={handleVideoPlayStart}
                         />
                       </Reveal>
@@ -811,11 +826,10 @@ export default function MateriTbcPage({ muted, onOpenView }) {
               <div className="mt-12 flex flex-col justify-between gap-5 border-t border-[#EAECF0] pt-10 sm:mt-14 lg:flex-row lg:items-center">
                 <div className="max-w-lg">
                   <h2 className="font-display text-2xl font-normal leading-[1.22] tracking-[-0.02em] text-[#00172F] sm:text-[28px]">
-                    Lihat simulasinya langsung di Tur Rumah 3D
+                    {ui.materi.ctaHeading}
                   </h2>
                   <p className="mt-2 text-sm font-normal leading-relaxed text-[#535862]">
-                    Amati cara ventilasi silang, cahaya matahari, dan etika batuk bekerja di dalam
-                    diorama 3D, atau cek kesiapan rumahmu lewat 7 pertanyaan singkat.
+                    {ui.materi.ctaDesc}
                   </p>
                 </div>
 
@@ -825,7 +839,7 @@ export default function MateriTbcPage({ muted, onOpenView }) {
                     onClick={() => navigateAway('tour')}
                     className="group inline-flex items-center justify-center gap-2 rounded-full bg-[#01EA75] px-6 py-3 text-sm font-medium text-[#00172F] transition hover:brightness-95"
                   >
-                    <span>Mulai Tur Rumah 3D</span>
+                    <span>{ui.materi.ctaTour}</span>
                     <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                   </button>
                   <button
@@ -833,7 +847,7 @@ export default function MateriTbcPage({ muted, onOpenView }) {
                     onClick={() => navigateAway('cek-rumah')}
                     className="inline-flex items-center justify-center gap-2 rounded-full bg-[#F4F5FB] px-5 py-3 text-sm font-medium text-[#00172F] transition hover:bg-[#ECFDF3] hover:text-[#009E4F]"
                   >
-                    <span>Cek Kondisi Rumah</span>
+                    <span>{ui.materi.ctaCek}</span>
                   </button>
                 </div>
               </div>
@@ -849,7 +863,7 @@ export default function MateriTbcPage({ muted, onOpenView }) {
                     <button
                       type="button"
                       onClick={() => navigateAway('ringkasan')}
-                      aria-label="Kembali ke Beranda"
+                      aria-label={ui.materi.backHome}
                       className="inline-flex items-center transition hover:opacity-90"
                     >
                       <BrandLogo variant="light" />
@@ -862,37 +876,27 @@ export default function MateriTbcPage({ muted, onOpenView }) {
                     />
                   </div>
                   <p className="mt-4 max-w-sm text-xs leading-relaxed text-[#8E95A2]">
-                    Bersifat edukatif dan tidak memberikan saran dosis maupun pengobatan. Segera
-                    periksa gratis ke Puskesmas terdekat bila muncul gejala batuk berdahak 2 minggu
-                    atau lebih.
+                    {ui.materi.footerDisclaimer}
                   </p>
                 </div>
 
                 <div className="lg:col-span-7">
                   <p className="font-display text-sm font-medium text-[#00172F]">
-                    Sumber Materi & Rujukan Resmi
+                    {ui.materi.refHeading}
                   </p>
                   <div className="mt-3 grid grid-cols-1 gap-3 border-t border-[#EAECF0] pt-3.5 text-xs sm:grid-cols-3">
-                    <div>
-                      <p className="font-medium text-[#0A0D12]">Kementerian Kesehatan RI</p>
-                      <p className="mt-0.5 text-[#535862]">Pedoman Nasional & Edukasi TOSS TBC.</p>
-                    </div>
-                    <div>
-                      <p className="font-medium text-[#0A0D12]">WHO Global TB Programme</p>
-                      <p className="mt-0.5 text-[#535862]">Panduan pencegahan & penularan TBC.</p>
-                    </div>
-                    <div>
-                      <p className="font-medium text-[#0A0D12]">Puskesmas & Dinkes Kab. Garut</p>
-                      <p className="mt-0.5 text-[#535862]">Layanan pemeriksaan TBC gratis setempat.</p>
-                    </div>
+                    {ui.footer.refs.map((ref) => (
+                      <div key={ref.num}>
+                        <p className="font-medium text-[#0A0D12]">{ref.org}</p>
+                        <p className="mt-0.5 text-[#535862]">{ref.desc}</p>
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>
 
               <div className="pt-6 pr-14 sm:pr-0">
-                <p className="text-xs leading-relaxed text-[#535862]">
-                  © 2026 Proyek A2 · Rumah Sehat Bebas TBC · Institut Teknologi Garut
-                </p>
+                <p className="text-xs leading-relaxed text-[#535862]">{ui.footer.copyright}</p>
               </div>
             </div>
           </footer>
@@ -906,8 +910,8 @@ export default function MateriTbcPage({ muted, onOpenView }) {
           playClickSfx(muted)
           scrollToAnchor('top')
         }}
-        aria-label="Kembali ke atas"
-        title="Kembali ke atas"
+        aria-label={ui.footer.backToTop}
+        title={ui.footer.backToTop}
         tabIndex={showBackToTop ? 0 : -1}
         className={`no-print group fixed bottom-4 right-4 z-[45] flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#009E4F] shadow-[0_10px_28px_rgba(16,24,40,0.14)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#ECFDF3] sm:bottom-8 sm:right-8 sm:h-12 sm:w-12 ${
           showBackToTop

@@ -167,7 +167,7 @@ export function resolveVoiceoverUrl(voiceover, lang = 'id') {
   return null
 }
 
-export function speakText(text, muted, onEnd) {
+export function speakText(text, muted, onEnd, lang = 'id') {
   stopSpeaking()
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     if (onEnd) onEnd()
@@ -178,7 +178,18 @@ export function speakText(text, muted, onEnd) {
     return
   }
   const utter = new SpeechSynthesisUtterance(text)
-  utter.lang = 'id-ID'
+  const voices = window.speechSynthesis.getVoices?.() || []
+  if (lang === 'su') {
+    const suVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('su'))
+    if (suVoice) {
+      utter.voice = suVoice
+      utter.lang = suVoice.lang
+    } else {
+      utter.lang = 'id-ID'
+    }
+  } else {
+    utter.lang = 'id-ID'
+  }
   utter.rate = 0.96
   utter.onend = () => {
     if (onEnd) onEnd()
@@ -226,7 +237,7 @@ export function playNarration({ voiceover, text, lang = 'id', muted, onProgress,
     audio.addEventListener('error', () => {
       clearAudioProgress()
       if (activeAudio === audio) activeAudio = null
-      speakText(text, muted, onEnd)
+      speakText(text, muted, onEnd, lang)
     })
 
     const playPromise = audio.play()
@@ -240,6 +251,6 @@ export function playNarration({ voiceover, text, lang = 'id', muted, onProgress,
     return true
   }
 
-  speakText(text, muted, onEnd)
+  speakText(text, muted, onEnd, lang)
   return false
 }

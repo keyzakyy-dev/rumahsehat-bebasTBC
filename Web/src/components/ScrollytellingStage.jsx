@@ -17,7 +17,15 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import HouseDiorama3D from './scene3d/HouseDiorama3D'
-import { SCROLL_STEPS, EXPLORE_FILTERS, ROOM_TOOLTIPS } from '../data/content'
+import { SCROLL_STEPS } from '../data/content'
+import {
+  getUiCopy,
+  getExploreFilters,
+  getRoomTooltips,
+  STAGE_LABELS_SU,
+  HEALTH_PILLARS_SU,
+  POV_BUBBLE_META_SU,
+} from '../data/contentSu'
 import {
   playClickSfx,
   playMessagePopSfx,
@@ -75,6 +83,9 @@ export default function ScrollytellingStage({
     h: typeof window !== 'undefined' ? window.innerHeight : 720,
   }))
 
+  const ui = getUiCopy(lang).tour
+  const exploreFilters = getExploreFilters(lang)
+  const roomTooltips = getRoomTooltips(lang)
   const isMobileViewport = viewport.w < 640
   const isShortLandscape = viewport.h < 500 && viewport.w > viewport.h
   const useDockedBubble = isMobileViewport || isShortLandscape
@@ -82,10 +93,10 @@ export default function ScrollytellingStage({
   const currentStepData = SCROLL_STEPS[activeStep] || SCROLL_STEPS[0]
   const isExploreMode = activeStep === totalSteps - 1
   const isPovStep = activeStep >= 1 && activeStep <= 6
-  const activeFilter = EXPLORE_FILTERS.find((f) => f.id === exploreFilterId) || EXPLORE_FILTERS[0]
+  const activeFilter = exploreFilters.find((f) => f.id === exploreFilterId) || exploreFilters[0]
   const activeMobileTooltip =
     isExploreMode && selectedTooltip
-      ? ROOM_TOOLTIPS.find((tip) => tip.id === selectedTooltip) || null
+      ? roomTooltips.find((tip) => tip.id === selectedTooltip) || null
       : null
 
   const bubbleRef = useRef(null)
@@ -458,12 +469,17 @@ export default function ScrollytellingStage({
 
   const handleNarrateTooltip = (tip) => {
     setSpeaking(true)
-    speakText(`${tip.name}. ${tip.fact}`, muted, () => setSpeaking(false))
+    speakText(`${tip.name}. ${tip.fact}`, muted, () => setSpeaking(false), lang)
   }
 
-  const stageLabel = formatStageLabel(
-    previewBefore ? 'Sebelum Solusi' : currentStepData.hud.stage || ''
-  )
+  const formatLocalizedStage = (raw = '') => {
+    if (lang === 'su' && STAGE_LABELS_SU[raw]) return STAGE_LABELS_SU[raw]
+    return formatStageLabel(raw)
+  }
+
+  const stageLabel = previewBefore
+    ? ui.beforeStage
+    : formatLocalizedStage(currentStepData.hud.stage || '')
 
   const statusCard = (
     <div
@@ -502,10 +518,11 @@ export default function ScrollytellingStage({
         {HEALTH_PILLARS.map(({ id, label }) => {
           const isActive = !!activeFixedMap[id]
           const isCurrentPillar = !isExploreMode && currentStepData.hotspotId === id
+          const pillarLabel = lang === 'su' ? HEALTH_PILLARS_SU[id] || label : label
           return (
             <span
               key={id}
-              title={`${id}. ${label}: ${isActive ? 'Aktif' : 'Belum aktif'}`}
+              title={`${id}. ${pillarLabel}: ${isActive ? ui.statusHealthy : ui.statusInitial}`}
               className={`h-1.5 rounded-full transition-colors duration-300 ${
                 isActive
                   ? 'bg-[#01EA75]'
@@ -532,11 +549,12 @@ export default function ScrollytellingStage({
         <Suspense
           fallback={
             <div className="flex h-full w-full items-center justify-center bg-[#131632] text-sm font-medium text-white/75">
-              Memuat diorama rumah 3D...
+              {ui.loading}
             </div>
           }
         >
           <HouseDiorama3D
+            lang={lang}
             fixedMap={activeFixedMap}
             camPos={activeCamPos}
             initialCamPos={INTRO_PULLBACK_CAM_POS}
@@ -620,9 +638,9 @@ export default function ScrollytellingStage({
         >
           <span className="h-px w-8 bg-gradient-to-l from-[#FDE68A]/85 to-transparent" />
           <span className="whitespace-nowrap font-display text-xs font-medium tracking-[0.14em] text-[#FDE68A] [text-shadow:0_2px_12px_rgba(12,15,36,0.9)]">
-            Adegan 0{activeStep}
+            {ui.sceneLabel} 0{activeStep}
             <span className="mx-2 text-white/50">·</span>
-            <span className="text-white">{formatStageLabel(currentStepData.hud.stage)}</span>
+            <span className="text-white">{formatLocalizedStage(currentStepData.hud.stage)}</span>
           </span>
           <span className="h-px w-8 bg-gradient-to-r from-[#FDE68A]/85 to-transparent" />
         </div>
@@ -650,8 +668,16 @@ export default function ScrollytellingStage({
           const tailFill = corner.startsWith('top') ? '#FFFFFF' : '#FFFDF7'
           const plaqueSideClass = corner === 'top-left' ? 'right-4' : 'left-4'
           const meta = POV_BUBBLE_META[activeStep] || POV_BUBBLE_META[1]
+          const metaSu = POV_BUBBLE_META_SU[activeStep] || POV_BUBBLE_META_SU[1]
           const MetaIcon = meta.Icon
-          const metaLabel = previewBefore ? meta.beforeLabel : meta.label
+          const metaLabel =
+            lang === 'su'
+              ? previewBefore
+                ? metaSu.beforeLabel
+                : metaSu.label
+              : previewBefore
+              ? meta.beforeLabel
+              : meta.label
 
           return (
             <div
@@ -681,7 +707,7 @@ export default function ScrollytellingStage({
                   }
                 }}
                 style={{ transformOrigin: originStyle }}
-                title={isTyping ? 'Klik untuk langsung tampilkan seluruh teks' : undefined}
+                title={isTyping ? ui.skipTypingTitle : undefined}
                 className={`bubble-pop-in story-dialogue-bubble relative rounded-[20px] px-3.5 pt-3.5 pb-2.5 text-left text-[#181D27] sm:rounded-[26px] sm:px-5 sm:pt-5 sm:pb-3.5 ${
                   isTyping ? 'cursor-pointer' : ''
                 }`}
@@ -726,11 +752,11 @@ export default function ScrollytellingStage({
                   <span className="text-[10px] font-medium text-[#8E95A2] sm:text-[10.5px]">
                     {isTyping
                       ? speaking
-                        ? 'Memutar narasi...'
-                        : 'Menampilkan cerita...'
+                        ? ui.typingNarrating
+                        : ui.typingShowing
                       : previewBefore && currentStepData.hotspotId
-                      ? 'Uji perubahan di ruangan'
-                      : 'Klik untuk lanjut'}
+                      ? ui.cueTestChange
+                      : ui.cueContinue}
                   </span>
 
                   {isTyping ? (
@@ -770,8 +796,8 @@ export default function ScrollytellingStage({
                       }}
                       title={
                         previewBefore && currentStepData.hotspotId
-                          ? 'Terapkan solusi'
-                          : 'Lanjut ke adegan berikutnya'
+                          ? ui.applySolutionBtn
+                          : ui.nextStepAria
                       }
                       className={`story-cue-bounce inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition ${
                         isRiskBubble && currentStepData.hotspotId
@@ -779,7 +805,7 @@ export default function ScrollytellingStage({
                           : 'bg-[#ECFDF3] text-[#009E4F] hover:bg-[#D1FADF]'
                       }`}
                     >
-                      <span>{previewBefore && currentStepData.hotspotId ? 'Perbaiki' : 'Lanjut'}</span>
+                      <span>{previewBefore && currentStepData.hotspotId ? ui.cueFixBtn : ui.cueNextBtn}</span>
                       <ChevronRight className="h-3 w-3" />
                     </button>
                   )}
@@ -809,8 +835,8 @@ export default function ScrollytellingStage({
         type="button"
         onClick={() => goToStep(activeStep - 1)}
         disabled={activeStep === 0}
-        aria-label="Langkah Sebelumnya"
-        title="Sebelumnya (Panah Kiri)"
+        aria-label={ui.prevStepAria}
+        title={ui.prevStepAria}
         className={`group absolute left-4 top-1/2 z-30 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-200 sm:flex lg:left-6 ${
           activeStep === 0
             ? 'cursor-not-allowed border-[#EAECF0]/80 bg-white/75 text-[#B8BEC8]'
@@ -823,8 +849,8 @@ export default function ScrollytellingStage({
       <button
         type="button"
         onClick={() => goToStep(activeStep + 1)}
-        aria-label={isExploreMode ? 'Buka Ringkasan & Evaluasi' : 'Langkah Selanjutnya'}
-        title={isExploreMode ? 'Buka Ringkasan & Evaluasi' : 'Selanjutnya (Panah Kanan)'}
+        aria-label={isExploreMode ? ui.openSummaryAria : ui.nextStepAria}
+        title={isExploreMode ? ui.openSummaryAria : ui.nextStepAria}
         className="group absolute right-4 top-1/2 z-30 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#EAECF0] bg-white/95 text-[#00172F] shadow-[0_8px_24px_rgba(16,24,40,0.12)] backdrop-blur-md transition-all duration-200 hover:scale-105 hover:border-[#00C763] hover:bg-[#01EA75] hover:text-[#00172F] sm:flex lg:right-6"
       >
         <ChevronRight className="h-5 w-5" />
@@ -840,7 +866,7 @@ export default function ScrollytellingStage({
                 <div className="mb-1 flex items-center gap-2 sm:mb-1.5 sm:gap-2.5">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#01EA75]" />
                   <span className="story-film-overline-in text-[10px] font-medium text-[#FDE68A] [text-shadow:0_2px_10px_rgba(12,15,36,0.85)] sm:text-[11px]">
-                    Bab Akhir · Jelajah Bebas
+                    {ui.exploreOverline}
                   </span>
                   <span
                     aria-hidden="true"
@@ -860,8 +886,8 @@ export default function ScrollytellingStage({
                   style={{ '--line-delay': '200ms' }}
                 >
                   <Move3d className="h-3.5 w-3.5 shrink-0 text-[#01EA75]" />
-                  <span className="sm:hidden">Geser putar · Cubit zoom · Tap pin</span>
-                  <span className="hidden sm:inline">Geser untuk putar · Gulir untuk zoom · Klik pin</span>
+                  <span className="sm:hidden">{ui.exploreHintMobile}</span>
+                  <span className="hidden sm:inline">{ui.exploreHintDesktop}</span>
                 </p>
                 <div className="story-line-reveal mt-2 flex flex-wrap items-center gap-1.5 sm:mt-2.5 sm:gap-2" style={{ '--line-delay': '280ms' }}>
                   <button
@@ -891,7 +917,7 @@ export default function ScrollytellingStage({
                     ) : (
                       <Volume2 className="h-3.5 w-3.5" />
                     )}
-                    <span>{speaking ? 'Stop Audio' : 'Narasi Penutup'}</span>
+                    <span>{speaking ? ui.stopAudioBtn : ui.closingNarrationBtn}</span>
                   </button>
                   <button
                     type="button"
@@ -900,11 +926,11 @@ export default function ScrollytellingStage({
                       setSelectedTooltip(null)
                       setCameraResetSeq((n) => n + 1)
                     }}
-                    title="Kembalikan kamera ke posisi awal"
+                    title={ui.resetCameraTitle}
                     className="pointer-events-auto inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-white/95 px-2.5 py-1 text-[11px] font-medium text-[#181D27] shadow-[0_8px_22px_rgba(12,15,36,0.18)] transition hover:bg-white hover:text-[#00172F] active:scale-[0.97] sm:px-3 sm:py-1.5 sm:text-[11.5px] sm:backdrop-blur-md"
                   >
                     <RotateCcw className="h-3 w-3" />
-                    <span>Reset Kamera</span>
+                    <span>{ui.resetCameraBtn}</span>
                   </button>
                 </div>
               </div>
@@ -981,7 +1007,7 @@ export default function ScrollytellingStage({
                     onClick={() => goToStep(1)}
                     className="group inline-flex items-center gap-1.5 rounded-full bg-[#01EA75] px-4 py-2 text-xs font-medium text-[#00172F] shadow-[0_12px_32px_rgba(1,234,117,0.34)] transition hover:brightness-95 active:scale-[0.97] sm:gap-2 sm:px-6 sm:py-2.5 sm:text-sm"
                   >
-                    <span>Masuk ke Dalam Rumah 3D</span>
+                    <span>{ui.enterHouseBtn}</span>
                     <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
                   </button>
                   <button
@@ -1011,7 +1037,7 @@ export default function ScrollytellingStage({
                     ) : (
                       <Volume2 className="h-3.5 w-3.5" />
                     )}
-                    <span>{speaking ? 'Stop Audio' : 'Narasi Audio'}</span>
+                    <span>{speaking ? ui.stopAudioBtn : ui.narrationBtn}</span>
                   </button>
                 </div>
               </div>
@@ -1022,6 +1048,8 @@ export default function ScrollytellingStage({
           {isPovStep &&
             (() => {
               const stepMeta = POV_BUBBLE_META[activeStep] || POV_BUBBLE_META[1]
+              const stepMetaSu = POV_BUBBLE_META_SU[activeStep] || POV_BUBBLE_META_SU[1]
+              const beforeText = lang === 'su' ? stepMetaSu.beforeLabel : stepMeta.beforeLabel
               const isSolved = Boolean(currentStepData.hotspotId && !previewBefore)
 
               return (
@@ -1049,7 +1077,7 @@ export default function ScrollytellingStage({
                         isSolved ? 'text-[#86EFAC]' : 'text-[#FDE68A]'
                       }`}
                     >
-                      Adegan 0{activeStep} · {isSolved ? 'Pilar Aktif' : stepMeta.beforeLabel}
+                      {ui.sceneLabel} 0{activeStep} · {isSolved ? ui.pillarActive : beforeText}
                     </span>
                     <span
                       aria-hidden="true"
@@ -1101,7 +1129,7 @@ export default function ScrollytellingStage({
                           ) : (
                             <Eye className="h-3.5 w-3.5" />
                           )}
-                          <span>{previewBefore ? 'Terapkan Solusi' : 'Lihat Kondisi Sebelum'}</span>
+                          <span>{previewBefore ? ui.applySolutionBtn : ui.viewBeforeBtn}</span>
                         </button>
                       )}
 
@@ -1135,7 +1163,7 @@ export default function ScrollytellingStage({
                         ) : (
                           <Volume2 className="h-3.5 w-3.5" />
                         )}
-                        <span>{speaking ? 'Stop Audio' : 'Narasi Audio'}</span>
+                        <span>{speaking ? ui.stopAudioBtn : ui.narrationBtn}</span>
                       </button>
                     </div>
                   </div>
@@ -1158,7 +1186,7 @@ export default function ScrollytellingStage({
                 <button
                   type="button"
                   onClick={() => setSelectedTooltip(null)}
-                  aria-label="Tutup detail ruangan"
+                  aria-label={ui.closeTooltipAria}
                   className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#EAECF0] bg-white text-[#535862]"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -1175,14 +1203,14 @@ export default function ScrollytellingStage({
                       : 'bg-[#FAFAFA] text-[#535862]'
                   }`}
                 >
-                  {activeFixedMap[activeMobileTooltip.id] ? 'Aktif (Sehat)' : 'Kondisi Awal'}
+                  {activeFixedMap[activeMobileTooltip.id] ? ui.statusHealthy : ui.statusInitial}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleNarrateTooltip(activeMobileTooltip)}
                   className="text-[11px] font-medium text-[#009E4F]"
                 >
-                  Putar Audio
+                  {ui.playAudioShort}
                 </button>
               </div>
             </div>
@@ -1194,7 +1222,7 @@ export default function ScrollytellingStage({
               data-no-swipe
               className="no-scrollbar pointer-events-auto mx-auto flex max-w-full items-center gap-1.5 overflow-x-auto px-0.5 py-0.5 lg:justify-center"
             >
-              {EXPLORE_FILTERS.map((f) => {
+              {exploreFilters.map((f) => {
                 const isActive = exploreFilterId === f.id
                 return (
                   <button
@@ -1230,7 +1258,7 @@ export default function ScrollytellingStage({
                   <button
                     type="button"
                     onClick={() => goToStep(activeStep - 1)}
-                    aria-label="Langkah Sebelumnya"
+                    aria-label={ui.prevStepAria}
                     className="pointer-events-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#EAECF0] bg-white/95 text-[#00172F] shadow-[0_6px_16px_rgba(16,24,40,0.12)] transition active:scale-95 sm:hidden"
                   >
                     <ChevronLeft className="h-4 w-4" />
@@ -1244,8 +1272,8 @@ export default function ScrollytellingStage({
                           key={s.step}
                           type="button"
                           onClick={() => goToStep(s.step)}
-                          aria-label={`Ke langkah ${s.step}`}
-                          title={formatStageLabel(s.hud.stage)}
+                          aria-label={`${ui.sceneLabel} ${s.step}`}
+                          title={formatLocalizedStage(s.hud.stage)}
                           className="flex h-5 items-center justify-center px-0.5 sm:h-auto sm:px-0"
                         >
                           <span
@@ -1272,8 +1300,8 @@ export default function ScrollytellingStage({
                   }}
                   className="group pointer-events-auto inline-flex shrink-0 items-center gap-1 rounded-full bg-[#01EA75] px-3.5 py-2 text-[11.5px] font-medium text-[#00172F] shadow-[0_8px_22px_rgba(1,234,117,0.3)] transition hover:brightness-95 active:scale-[0.97] sm:gap-1.5 sm:px-4 sm:text-xs md:justify-self-end"
                 >
-                  <span className="sm:hidden">Ringkasan</span>
-                  <span className="hidden sm:inline">Ringkasan & Cek Rumah</span>
+                  <span className="sm:hidden">{ui.summaryBtnShort}</span>
+                  <span className="hidden sm:inline">{ui.summaryBtnFull}</span>
                   <ChevronRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                 </button>
               </div>
@@ -1288,7 +1316,7 @@ export default function ScrollytellingStage({
                   type="button"
                   onClick={() => goToStep(activeStep - 1)}
                   disabled={activeStep === 0}
-                  aria-label="Langkah Sebelumnya"
+                  aria-label={ui.prevStepAria}
                   className={`pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition active:scale-95 sm:hidden ${
                     activeStep === 0
                       ? 'cursor-not-allowed border-[#EAECF0]/70 bg-white/75 text-[#B8BEC8]'
@@ -1306,8 +1334,8 @@ export default function ScrollytellingStage({
                         key={s.step}
                         type="button"
                         onClick={() => goToStep(s.step)}
-                        aria-label={`Ke langkah ${s.step}`}
-                        title={formatStageLabel(s.hud.stage)}
+                        aria-label={`${ui.sceneLabel} ${s.step}`}
+                        title={formatLocalizedStage(s.hud.stage)}
                         className="flex h-5 items-center justify-center px-0.5 sm:h-auto sm:px-0"
                       >
                         <span
@@ -1328,7 +1356,7 @@ export default function ScrollytellingStage({
                 <button
                   type="button"
                   onClick={() => goToStep(activeStep + 1)}
-                  aria-label="Langkah Selanjutnya"
+                  aria-label={ui.nextStepAria}
                   className="pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#01EA75] bg-[#01EA75] text-[#00172F] shadow-[0_6px_18px_rgba(1,234,117,0.3)] transition active:scale-95 sm:hidden"
                 >
                   <ChevronRight className="h-4 w-4" />
