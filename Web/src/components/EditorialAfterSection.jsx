@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
 import {
@@ -29,6 +29,7 @@ import MitosFaktaSection from './MitosFaktaSection'
 import CekRumahSection from './CekRumahSection'
 import VideoSection from './VideoSection'
 import TimSection from './TimSection'
+import MedicalRulerScrollbar from './MedicalRulerScrollbar'
 import { playClickSfx } from '../utils/sound'
 import BrandLogo from './BrandLogo'
 import Reveal from './Reveal'
@@ -183,6 +184,19 @@ export default function EditorialAfterSection({
                 rawMockupFrame.note,
         }
       : rawMockupFrame
+
+  const rulerSections = useMemo(
+    () => [
+      { id: '', label: ui.nav.ringkasan },
+      { id: 'perbandingan', label: ui.nav.perbandingan },
+      { id: 'mitos', label: ui.nav.mitos },
+      { id: 'cek-rumah', label: ui.nav.cek },
+      { id: 'video', label: ui.nav.video },
+      { id: 'sumber', label: ui.footer.navFaq },
+      { id: 'tim', label: ui.nav.tim },
+    ],
+    [lang]
+  )
 
   // Idle autoplay showcase loop for the non-interactive hero preview mockup
   useEffect(() => {
@@ -350,7 +364,7 @@ export default function EditorialAfterSection({
       <div
         ref={scrollBoxRef}
         id="ringkasan"
-        className="fixed inset-0 z-40 overflow-x-hidden overflow-y-auto overscroll-contain bg-white pt-[60px] text-[#181D27] sm:pt-[68px]"
+        className="custom-ruler-scroll fixed inset-0 z-40 overflow-x-hidden overflow-y-auto overscroll-contain bg-white pt-[60px] text-[#181D27] sm:pt-[68px]"
       >
         <div ref={scrollContentRef}>
           {/* === BAND 1: VIDA HERO WITH 64x64 ARCHITECTURAL HAIRLINE GRID === */}
@@ -1086,6 +1100,15 @@ export default function EditorialAfterSection({
       </footer>
         </div>
       </div>
+
+      {/* Custom Clinical Medical Ruler Scrollbar (Desktop & Tablet md+) */}
+      <MedicalRulerScrollbar
+        scrollBoxRef={scrollBoxRef}
+        scrollContentRef={scrollContentRef}
+        lenisRef={lenisRef}
+        sections={rulerSections}
+        lang={lang}
+      />
 
       {/* Back-to-top floating button (white, mint accent, matches site style) */}
       <button

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import React, { useState, useEffect, useRef, useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
@@ -23,6 +23,7 @@ import { getMateriPosts, getUiCopy } from '../data/contentSu'
 import { playClickSfx, speakText, stopSpeaking } from '../utils/sound'
 import BrandLogo from './BrandLogo'
 import Reveal from './Reveal'
+import MedicalRulerScrollbar from './MedicalRulerScrollbar'
 import logoItg from '../assets/logo-itg.png'
 
 function formatClock(sec) {
@@ -492,6 +493,14 @@ export default function MateriTbcPage({ lang = 'id', muted, onOpenView }) {
   const [showBackToTop, setShowBackToTop] = useState(false)
   const [speakingPostId, setSpeakingPostId] = useState(null)
 
+  const rulerSections = useMemo(
+    () => [
+      { id: '', label: ui.nav.materi },
+      ...posts.map((p) => ({ id: p.id, label: `${ui.materi.materiBadge} ${p.number}` })),
+    ],
+    [lang]
+  )
+
   useEffect(() => {
     const wrapper = scrollBoxRef.current
     const content = scrollContentRef.current
@@ -596,7 +605,7 @@ export default function MateriTbcPage({ lang = 'id', muted, onOpenView }) {
       <div
         ref={scrollBoxRef}
         id="materi-page"
-        className="vida-panel-in fixed inset-0 z-40 overflow-x-hidden overflow-y-auto overscroll-contain bg-white pt-[60px] text-[#181D27] sm:pt-[68px]"
+        className="custom-ruler-scroll vida-panel-in fixed inset-0 z-40 overflow-x-hidden overflow-y-auto overscroll-contain bg-white pt-[60px] text-[#181D27] sm:pt-[68px]"
       >
         <div ref={scrollContentRef}>
           {/* === SINGLE EDITORIAL POST SECTION (NO BENTO BOXES) === */}
@@ -902,6 +911,15 @@ export default function MateriTbcPage({ lang = 'id', muted, onOpenView }) {
           </footer>
         </div>
       </div>
+
+      {/* Custom Clinical Medical Ruler Scrollbar (Desktop & Tablet md+) */}
+      <MedicalRulerScrollbar
+        scrollBoxRef={scrollBoxRef}
+        scrollContentRef={scrollContentRef}
+        lenisRef={lenisRef}
+        sections={rulerSections}
+        lang={lang}
+      />
 
       {/* Borderless Back-to-top floating button matching landing page */}
       <button

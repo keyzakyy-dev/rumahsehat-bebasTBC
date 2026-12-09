@@ -31,6 +31,17 @@
   display: none;
 }
 
+/* Hide native scrollbar on md+ where MedicalRulerScrollbar is mounted */
+@media (min-width: 768px) {
+  .custom-ruler-scroll {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .custom-ruler-scroll::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Custom minimalist mint-slate browser scrollbar matching the site aesthetic */
 @supports not selector(::-webkit-scrollbar) {
   * {
