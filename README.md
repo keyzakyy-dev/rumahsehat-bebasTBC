@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="Web/public/logo-rumah-sehat.svg" alt="Logo Rumah Sehat Bebas TBC" height="68" />
+<img src="File%20Sumber/Web/public/logo-rumah-sehat.svg" alt="Logo Rumah Sehat Bebas TBC" height="68" />
 
 <h1>Rumah Sehat Bebas TBC</h1>
 
@@ -37,12 +37,12 @@
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="Web/public/assets/video/video_poster.jpg" alt="Pratinjau Video Edukasi 3 Langkah Sederhana Rumah Sehat Bebas TBC" />
+      <img src="File%20Sumber/Web/public/assets/video/video_poster.jpg" alt="Pratinjau Video Edukasi 3 Langkah Sederhana Rumah Sehat Bebas TBC" />
       <br />
       <sub><strong>Video Motion Graphics 1080p (Remotion)</strong>: 3 Langkah Pencegahan TBC</sub>
     </td>
     <td width="50%" align="center">
-      <img src="Web/public/assets/video/video_materi_1_poster.jpg" alt="Pratinjau Video Animasi Karakter Kenali 4 Tanda Awal TBC" />
+      <img src="File%20Sumber/Web/public/assets/video/video_materi_1_poster.jpg" alt="Pratinjau Video Animasi Karakter Kenali 4 Tanda Awal TBC" />
       <br />
       <sub><strong>Halaman Materi TBC</strong>: Video Animasi Karakter & Edukasi Gejala Dini</sub>
     </td>
@@ -91,7 +91,7 @@ Alih-alih menyajikan teks kesehatan yang kaku, proyek ini menggabungkan **dioram
 
 | No | Pilar Pencegahan | Area di Diorama 3D | Perubahan Visual & Pesan Kunci |
 | :-: | :--- | :--- | :--- |
-| **01** | **Ventilasi Silang** | Jendela & Dinding Kiri | Membuka jendela lebar 1-2 jam setiap pagi mengalirkan udara segar dan mengusir udara pengap pembawa kuman. |
+| **01** | **Ventilasi Silang** | Jendela & Dinding Kiri | Membuka pintu dan jendela tiap pagi mengalirkan udara segar dan mengusir udara pengap pembawa kuman. |
 | **02** | **Cahaya Matahari Langsung** | Tirai Belakang & Genteng Kaca | Membuka tirai agar sinar matahari masuk langsung untuk membantu melemahkan bakteri *Mycobacterium tuberculosis*. |
 | **03** | **Etika Batuk & Masker** | Ruang Tamu | Menutup mulut dengan lengan atas bagian dalam atau tisu, memakai masker saat bergejala, dan mencuci tangan pakai sabun. |
 | **04** | **Kamar Bersih & Bebas Asap Rokok** | Kamar Tidur | Menerapkan aturan bebas asap rokok di dalam rumah serta rutin menjemur kasur, bantal, dan selimut agar tidak lembap. |
@@ -104,14 +104,14 @@ Alih-alih menyajikan teks kesehatan yang kaku, proyek ini menggabungkan **dioram
 ### Panduan Gaya Visual (*Design System*)
 
 <div align="center">
-  <img src="M10%20-%20Storyboard%20dan%20Desain/aset_diagram/gambar_3_panduan_gaya_visual.png" alt="Panduan Gaya Visual Rumah Sehat Bebas TBC" width="95%" />
+  <img src="M10%20-%20Storyboard%20dan%20Desain/Diagram%20Flowchart%20dan%20Wireframe/gambar_3_panduan_gaya_visual.png" alt="Panduan Gaya Visual Rumah Sehat Bebas TBC" width="95%" />
 </div>
 
 <details>
 <summary><strong>Lihat Diagram Alur Aplikasi (Flowchart Web)</strong></summary>
 <br />
 <div align="center">
-  <img src="M10%20-%20Storyboard%20dan%20Desain/aset_diagram/gambar_1_flowchart_web.png" alt="Flowchart Web Rumah Sehat Bebas TBC" width="90%" />
+  <img src="M10%20-%20Storyboard%20dan%20Desain/Diagram%20Flowchart%20dan%20Wireframe/gambar_1_flowchart_web.png" alt="Flowchart Web Rumah Sehat Bebas TBC" width="90%" />
 </div>
 </details>
 
@@ -119,7 +119,7 @@ Alih-alih menyajikan teks kesehatan yang kaku, proyek ini menggabungkan **dioram
 <summary><strong>Lihat Wireframe Antarmuka (Desktop, Android, Mode 3D & Materi)</strong></summary>
 <br />
 <div align="center">
-  <img src="M10%20-%20Storyboard%20dan%20Desain/aset_diagram/gambar_2_wireframe_antarmuka.png" alt="Wireframe Antarmuka Web Rumah Sehat Bebas TBC" width="90%" />
+  <img src="M10%20-%20Storyboard%20dan%20Desain/Diagram%20Flowchart%20dan%20Wireframe/gambar_2_wireframe_antarmuka.png" alt="Wireframe Antarmuka Web Rumah Sehat Bebas TBC" width="90%" />
 </div>
 </details>
 
@@ -131,9 +131,9 @@ Repositori ini merupakan *monorepo* terpadu yang memuat seluruh elemen produksi 
 
 | Komponen | Direktori | Teknologi Utama | Ringkasan Isi |
 | :--- | :--- | :--- | :--- |
-| **Aplikasi Web 3D** | [`Web/`](Web/) | React 18, Vite 6, Three.js, `@react-three/fiber`, `@react-three/drei`, Tailwind CSS, Lenis | Website interaktif lengkap (Landing page, Tur 3D prosedural, Halaman Materi `#materi`, Kuis, Cek Rumah, Video Player) |
-| **Video Motion Graphics** | [`Video-Remotion/`](Video-Remotion/) | Remotion 4, React 18, TypeScript | Source code video edukasi 1920×1080 @ 30 fps (58 detik / 1.740 frame, 7 scene tersinkronisasi voiceover & BGM) |
-| **Aset 3D Blender** | [`Aset-3D-Blender/`](Aset-3D-Blender/) | Blender 4.2.9 LTS | 1 diorama penuh (360 objek, 38.378 triangles, 11 koleksi, animasi frame 1-40) + 9 modul `.blend` terpisah + 11 tekstur PNG ([lihat dokumentasi detail](Aset-3D-Blender/README.md)) |
+| **Aplikasi Web 3D** | [`File Sumber/Web/`](File%20Sumber/Web/) | React 18, Vite 6, Three.js, `@react-three/fiber`, `@react-three/drei`, Tailwind CSS, Lenis | Website interaktif lengkap (Landing page, Tur 3D prosedural, Halaman Materi `#materi`, Kuis, Cek Rumah, Video Player) |
+| **Video Motion Graphics** | [`File Sumber/Video-Remotion/`](File%20Sumber/Video-Remotion/) | Remotion 4, React 18, TypeScript | Source code video edukasi 1920×1080 @ 30 fps (58 detik / 1.740 frame, 7 scene tersinkronisasi voiceover & BGM) |
+| **Aset 3D** | [`M11/Aset-3D-Blender/`](M11%20-%20Produksi%20Aset%20dan%20Pengembangan%20Awal/Aset-3D-Blender/) | glTF (`.glb`), dibuka lewat menu Import di Blender | 1 rumah lengkap (111 mesh, 92.514 segitiga, animasi jendela dan tirai) + 9 modul terpisah, sama dengan rumah 3D di web ([lihat dokumentasi detail](M11%20-%20Produksi%20Aset%20dan%20Pengembangan%20Awal/Aset-3D-Blender/README.md)) |
 | **Dokumentasi M9-M16** | [`M9 - M16`](M10%20-%20Storyboard%20dan%20Desain/) | DOCX, PDF, Draw.io, Markdown | Proposal Konsep A2, Logbook Tim, Flowchart & Storyboard Web, dan [Panduan Teknis & Spesifikasi Aset 3D](M10%20-%20Storyboard%20dan%20Desain/Panduan_Teknis_dan_Spesifikasi_Aset_3D.md) |
 
 ---
@@ -142,40 +142,28 @@ Repositori ini merupakan *monorepo* terpadu yang memuat seluruh elemen produksi 
 
 ```text
 rumahsehat-bebasTBC/
-├── Web/                                      # Aplikasi Web 3D Interaktif (React + Vite + Three.js)
-│   ├── public/
-│   │   ├── assets/
-│   │   │   ├── audio/                        # Efek suara UI (chat_pop.wav)
-│   │   │   └── video/                        # Video edukasi 1080p MP4, poster & subtitle .vtt
-│   │   └── team/                             # Foto profil tim pengembang
-│   ├── src/
-│   │   ├── components/
-│   │   │   ├── scene3d/                      # HouseDiorama3D.jsx & proceduralTextures.js
-│   │   │   ├── ScrollytellingStage.jsx       # Mode Tur 3D Full-Viewport POV & Eksplorasi Bebas
-│   │   │   ├── EditorialAfterSection.jsx     # Landing Page utama (Hero, Perbandingan, FAQ, Footer)
-│   │   │   ├── MateriTbcPage.jsx             # Halaman Materi TBC & 2 Video Animasi Karakter
-│   │   │   ├── MitosFaktaSection.jsx         # 6 Kartu Flip Mitos vs Fakta
-│   │   │   ├── CekRumahSection.jsx           # Checklist 7 Pertanyaan & Imbauan Puskesmas
-│   │   │   ├── VideoSection.jsx              # Pemutar Video 1080p + Subtitle + Bab
-│   │   │   └── TimSection.jsx                # Profil Tim Pengembang & Kredit Akademik
-│   │   ├── data/content.js                   # Konten terstruktur dwibahasa (ID & SU)
-│   │   └── utils/sound.js                    # Utilitas audio SFX & Web Speech narasi
-│   └── package.json
-├── Video-Remotion/                           # Proyek Video Motion Graphics (Remotion 4 + TS)
-│   ├── public/                               # Voiceover MP3, transcript.json & logo
-│   ├── src/
-│   │   ├── scenes/                           # 7 Scene modular (Hook, Bridge, Ventilasi, Etika, Stigma, Puskesmas, Closing)
-│   │   ├── timeline.ts                       # Konfigurasi 30 fps, 1.740 frame & sinkronisasi VO
-│   │   └── RumahSehatVideo.tsx               # Komposisi utama video 1080p
-│   └── out/                                  # Hasil render video_raw.mp4, bgm_ambient.wav & preview frames
-├── Aset-3D-Blender/                          # Aset 3D Native Blender 4.2 LTS
-│   ├── Rumah_Sehat_Bebas_TBC_Diorama_Full.blend
-│   ├── aset_terpisah/                        # 9 modul aset 3D (Struktur, Jendela, Tirai, Furnitur, Karakter, Partikel)
-│   ├── textures/                             # 11 tekstur prosedural PNG (sRGB & bump map)
-│   └── README.md                             # Dokumentasi rinci poligon, koleksi & animasi Blender
-├── M9 - Pembentukan Tim dan Proposal/        # Proposal Konsep A2 & Logbook Tim M9-M16
-├── M10 - Storyboard dan Desain/              # Flowchart, Storyboard, Wireframe (.drawio/PNG) & Panduan Teknis
-└── Proyek_Akhir_Sistem_Multimedia_TBC.pdf    # Dokumen spesifikasi tugas proyek akhir
+├── M9 - Pembentukan Tim dan Proposal/            # Proposal Konsep A2
+├── M10 - Storyboard dan Desain/                  # Flowchart, storyboard, wireframe, desain UI & prototype
+│   ├── Diagram Flowchart dan Wireframe/          # Berkas .drawio dan PNG
+│   └── Desain UI dan Prototype FigCraft/         # Berkas .figcraft dan prototype HTML
+├── M11 - Produksi Aset dan Pengembangan Awal/    # Laporan progres, draf naskah, presentasi konsep
+│   ├── Aset-3D-Blender/                          # Rumah 3D lengkap dan 9 modul .glb, sama dengan web
+│   ├── Lampiran Gambar Laporan/
+│   └── Logo Identitas Web/
+├── M12 - Produksi dan Cek Progres 50 Persen/     # Laporan progres
+├── M13 - Penyelesaian Produksi dan Pengembangan/ # Laporan progres, audio narasi final, video edukasi
+├── M14 - Integrasi dan Uji Pengguna/             # Laporan uji teknis, instrumen dan rekap uji pengguna
+├── M15 - Revisi dan Laporan Akhir/               # Draf laporan akhir, poster A3, video demo
+├── M16 - Showcase dan Presentasi/                # Presentasi, panduan demo, produk final
+├── Logbook/                                      # Logbook tim M9-M16
+├── File Sumber/                                  # Berkas kerja lintas minggu
+│   ├── Web/                                      # Aplikasi web 3D (React + Vite + Three.js)
+│   ├── Video-Remotion/                           # Proyek video motion graphics (Remotion 4 + TypeScript)
+│   ├── Audio/                                    # Rekaman asli, rekaman bersih, musik latar
+│   ├── Logo/                                     # Konsep dan hasil akhir logo
+│   └── Aset 3D/                                  # Skrip ekspor dan versi awal .blend
+├── Daftar Isi Folder.txt                         # Petunjuk singkat: mencari apa, ada di mana
+└── Proyek_Akhir_Sistem_Multimedia_TBC.pdf        # Dokumen spesifikasi tugas proyek akhir
 ```
 
 ---
@@ -184,14 +172,14 @@ rumahsehat-bebasTBC/
 
 ### Prasyarat
 - **Node.js** `v18+` dan **npm** `v9+`
-- **Blender** `4.2 LTS` atau lebih baru *(opsional, hanya untuk membuka/mengedit file `.blend`)*
+- **Blender** `4.2 LTS` atau lebih baru *(opsional, hanya untuk membuka/mengedit aset 3D)*
 
 ### 1. Menjalankan Aplikasi Web 3D Interaktif
 
 ```bash
 # 1. Clone repositori
 git clone https://github.com/keyzakyy-dev/rumahsehat-bebasTBC.git
-cd rumahsehat-bebasTBC/Web
+cd "rumahsehat-bebasTBC/File Sumber/Web"
 
 # 2. Instal dependensi
 npm install
@@ -210,7 +198,7 @@ npm run preview
 ### 2. Membuka & Merender Video Motion Graphics (Remotion)
 
 ```bash
-cd Video-Remotion
+cd "File Sumber/Video-Remotion"
 npm install
 
 # Membuka Remotion Studio di browser untuk pratinjau interaktif
@@ -222,10 +210,10 @@ npm run render
 
 ### 3. Membuka Aset 3D di Blender
 
-1. Buka `Aset-3D-Blender/Rumah_Sehat_Bebas_TBC_Diorama_Full.blend` menggunakan **Blender 4.2 LTS** atau versi lebih baru.
-2. Tekan **`Numpad 0`** untuk melihat sudut `Kamera_Isometrik_Utama`.
-3. Geser *Timeline* dari **Frame 1 → Frame 40** untuk melihat animasi jendela dan tirai terbuka.
-4. Dokumentasi lengkap setiap modul tersedia di [`Aset-3D-Blender/README.md`](Aset-3D-Blender/README.md).
+1. Buka **Blender 4.2 LTS** atau versi lebih baru, lalu hapus objek bawaan.
+2. Pilih **File > Import > glTF 2.0**, lalu pilih `M11 - Produksi Aset dan Pengembangan Awal/Aset-3D-Blender/Rumah_Sehat_Bebas_TBC_Final.glb`.
+3. Putar *Timeline* untuk melihat animasi jendela dan tirai terbuka.
+4. Dokumentasi lengkap setiap modul tersedia di [`Aset-3D-Blender/README.md`](M11%20-%20Produksi%20Aset%20dan%20Pengembangan%20Awal/Aset-3D-Blender/README.md).
 
 ---
 

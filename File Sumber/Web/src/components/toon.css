@@ -1,0 +1,439 @@
+/*
+ * Antarmuka Tur 3D bergaya properti animasi: kayu bercat, kertas, dan garis tinta tebal.
+ * Semua sisi tebal memakai bayangan solid tanpa blur, jadi ringan di perangkat apa pun.
+ */
+.toon {
+  --ink: #3b2314;
+  --wood: #cf9257;
+  --wood-hi: #e5b47c;
+  --wood-lo: #8c5429;
+  --paper: #fff4d9;
+  --paper-lo: #dfbd85;
+  --leaf: #01ea75;
+  --leaf-hi: #97fbc5;
+  --leaf-lo: #00a854;
+  --sun: #ffc94d;
+  --sun-lo: #c78612;
+  --tomato: #ef6a4c;
+  --tomato-hi: #ffab8f;
+  --tomato-lo: #a93a22;
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='64' fill='none' stroke='%237a4520' stroke-opacity='.3' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M0 11c40-6 70 6 110 1s70-7 110-1M12 27c30 4 52-4 78-1M128 25c26-5 50 5 80 1M0 43c36 5 62-5 98-1 16 2 22 9 34 9s20-8 34-9c20-1 36 5 54 1M30 57c22-3 40 2 58 0'/%3E%3Cellipse cx='132' cy='42' rx='9' ry='4'/%3E%3C/svg%3E");
+  font-family: 'Grandstander', 'Outfit', system-ui, sans-serif;
+  color: var(--ink);
+}
+
+/* ---------- Tombol tebal ---------- */
+.toon-btn {
+  --face: var(--paper);
+  --hi: #fffdf5;
+  --lo: var(--paper-lo);
+  --depth: 5px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 44px;
+  margin-bottom: var(--depth);
+  padding: 6px 18px 4px;
+  border: 3px solid var(--ink);
+  /* Sudut sengaja tidak seragam supaya terasa digambar tangan */
+  border-radius: 20px 24px 21px 26px / 24px 20px 25px 21px;
+  background: var(--face);
+  box-shadow:
+    inset 0 3px 0 var(--hi),
+    inset 0 -4px 0 var(--lo),
+    0 var(--depth) 0 var(--ink);
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    transform 110ms cubic-bezier(0.3, 1.6, 0.6, 1),
+    box-shadow 110ms ease-out;
+}
+.toon-btn:nth-of-type(even) {
+  border-radius: 25px 20px 26px 21px / 20px 25px 21px 24px;
+}
+.toon-btn > svg {
+  width: 23px;
+  height: 23px;
+  flex-shrink: 0;
+  margin-top: -2px;
+}
+.toon-btn:active,
+.toon-btn[aria-pressed='true'] {
+  transform: translateY(calc(var(--depth) - 1px));
+  box-shadow:
+    inset 0 3px 0 var(--lo),
+    inset 0 -1px 0 var(--lo),
+    0 1px 0 var(--ink);
+}
+.toon-btn--leaf {
+  --face: var(--leaf);
+  --hi: var(--leaf-hi);
+  --lo: var(--leaf-lo);
+}
+.toon-btn--sun {
+  --face: var(--sun);
+  --hi: #ffe9ab;
+  --lo: var(--sun-lo);
+}
+.toon-btn--tomato {
+  --face: var(--tomato);
+  --hi: var(--tomato-hi);
+  --lo: var(--tomato-lo);
+}
+.toon-btn--lg {
+  --depth: 7px;
+  min-height: 56px;
+  padding: 8px 26px 5px;
+  font-size: 19px;
+  font-weight: 800;
+}
+.toon-btn--lg > svg {
+  width: 29px;
+  height: 29px;
+}
+.toon-btn--sm {
+  --depth: 4px;
+  min-height: 38px;
+  padding: 4px 13px 2px;
+  gap: 6px;
+  font-size: 13.5px;
+}
+.toon-btn--sm > svg {
+  width: 20px;
+  height: 20px;
+}
+.toon-btn--icon {
+  padding-inline: 9px;
+}
+
+/* ---------- Papan kayu ---------- */
+.toon-wood {
+  border: 3px solid var(--ink);
+  border-radius: 13px 17px 12px 18px / 16px 12px 18px 13px;
+  background: var(--grain) 0 0 / 220px 64px, var(--wood);
+  box-shadow:
+    inset 0 3px 0 var(--wood-hi),
+    inset 0 -4px 0 var(--wood-lo),
+    0 4px 0 var(--ink);
+}
+
+/* Tergantung dengan dua tali dari tepi atas layar */
+.toon-hanging {
+  position: relative;
+  transform-origin: 50% -26px;
+}
+.toon-hanging::before,
+.toon-hanging::after {
+  content: '';
+  position: absolute;
+  bottom: calc(100% + 1px);
+  width: 6px;
+  height: 40px;
+  border: 1.5px solid var(--ink);
+  border-radius: 3px;
+  background: repeating-linear-gradient(155deg, #e9c78f 0 4px, #b98a4c 4px 6px);
+}
+.toon-hanging::before {
+  left: 17%;
+}
+.toon-hanging::after {
+  right: 17%;
+}
+
+.toon-paper {
+  border: 3px solid var(--ink);
+  border-radius: 16px 20px 15px 21px / 20px 15px 21px 16px;
+  background: var(--paper);
+  box-shadow:
+    inset 0 -4px 0 var(--paper-lo),
+    0 4px 0 var(--ink);
+}
+
+/* Judul adegan: huruf krem bercat di atas papan */
+.toon-title {
+  font-family: inherit;
+  color: #fff8e6;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.005em;
+  /* Garis tinta memakai bayangan solid agar tampil sama di peramban Android lama */
+  --o: 2.5px;
+  text-shadow:
+    var(--o) 0 0 var(--ink), calc(var(--o) * -1) 0 0 var(--ink),
+    0 var(--o) 0 var(--ink), 0 calc(var(--o) * -1) 0 var(--ink),
+    1.8px 1.8px 0 var(--ink), -1.8px 1.8px 0 var(--ink),
+    1.8px -1.8px 0 var(--ink), -1.8px -1.8px 0 var(--ink),
+    0 5px 0 var(--ink);
+  text-wrap: balance;
+}
+.toon-title em {
+  color: var(--sun);
+  font-style: normal;
+}
+
+/* Label kecil yang dipaku di tepi papan */
+.toon-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px 2px;
+  border: 2.5px solid var(--ink);
+  border-radius: 9px 12px 8px 11px / 11px 8px 12px 9px;
+  background: var(--sun);
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.toon-tag > svg {
+  width: 16px;
+  height: 16px;
+  margin-top: -2px;
+}
+.toon-tag--leaf {
+  background: var(--leaf);
+}
+.toon-tag--tomato {
+  background: var(--tomato);
+}
+
+/* ---------- Papan panah ---------- */
+.toon-arrow {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform 160ms cubic-bezier(0.3, 1.6, 0.6, 1);
+}
+.toon-arrow svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.toon-arrow .toon-arrow-face {
+  transition: transform 110ms ease-out;
+}
+.toon-arrow:active .toon-arrow-face {
+  transform: translateY(5px);
+}
+.toon-arrow:disabled {
+  visibility: hidden;
+}
+
+/* ---------- Pin ruangan ---------- */
+.toon-pin {
+  display: block;
+  width: 44px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  /* Ujung pin tepat di titik ruangan */
+  transform: translateY(-50%);
+}
+.toon-pin svg {
+  display: block;
+  width: 44px;
+  height: 52px;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  transition: transform 160ms cubic-bezier(0.3, 1.7, 0.6, 1);
+}
+.toon-pin[aria-expanded='true'] svg {
+  transform: scale(1.18);
+}
+
+/* ---------- Balon dialog ---------- */
+.toon-bubble {
+  position: relative;
+  border: 3px solid var(--ink);
+  border-radius: 26px 30px 25px 31px / 30px 25px 31px 26px;
+  background: #fffdf6;
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.toon-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 2.5px solid var(--ink);
+  border-radius: 52% 48% 50% 50% / 48% 52% 48% 52%;
+  background: #b57c47;
+  color: #7a4a24;
+  transition: background-color 200ms;
+}
+.toon-badge[data-state='on'] {
+  background: var(--leaf);
+  color: var(--ink);
+  animation: toonStamp 420ms cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.toon-badge[data-state='risk'] {
+  background: var(--tomato);
+  color: var(--ink);
+}
+button.toon-badge {
+  padding: 0;
+  cursor: pointer;
+  position: relative;
+}
+/* Area sentuh lebih besar daripada gambarnya */
+button.toon-badge::after {
+  content: '';
+  position: absolute;
+  inset: -9px -3px;
+}
+.toon-badge[data-named] {
+  box-shadow: 0 0 0 2.5px #fff8e6;
+}
+.toon-badge > svg {
+  width: 17px;
+  height: 17px;
+}
+
+.toon :is(button):focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 3px;
+  border-radius: 16px;
+}
+
+.toon-drop {
+  animation: toonDrop 620ms cubic-bezier(0.3, 1.35, 0.5, 1) var(--line-delay, 0ms) both;
+}
+.toon-pop {
+  animation: toonPop 380ms cubic-bezier(0.3, 1.5, 0.5, 1) var(--line-delay, 0ms) both;
+}
+
+@media (hover: hover) {
+  .toon-btn:hover:not(:active):not([aria-pressed='true']) {
+    transform: translateY(-2px) rotate(-1.2deg);
+    box-shadow:
+      inset 0 3px 0 var(--hi),
+      inset 0 -4px 0 var(--lo),
+      0 calc(var(--depth) + 2px) 0 var(--ink);
+  }
+  .toon-hanging:hover {
+    animation: toonSwing 900ms ease-in-out;
+  }
+  .toon-arrow--next:hover {
+    transform: translateX(-6px) rotate(2deg);
+  }
+  .toon-arrow--prev:hover {
+    transform: translateX(6px) rotate(-2deg);
+  }
+  .toon-pin:hover svg {
+    transform: scale(1.14) rotate(-4deg);
+  }
+}
+
+/* Ajakan halus: tombol tindakan bergoyang, panah melambai saat boleh lanjut */
+.toon-nudge {
+  animation: toonNudge 2.6s ease-in-out 700ms infinite;
+}
+.toon-beckon .toon-arrow-face,
+.toon-beckon .toon-arrow-face ~ * {
+  animation: toonBeckon 1.3s ease-in-out infinite;
+}
+
+@keyframes toonNudge {
+  0%, 72%, 100% { transform: none; }
+  78% { transform: translateY(-5px) rotate(-2deg); }
+  84% { transform: translateY(0) rotate(1.6deg); }
+  90% { transform: translateY(-3px) rotate(-1deg); }
+}
+@keyframes toonBeckon {
+  0%, 100% { transform: none; }
+  50% { transform: translateX(6px); }
+}
+@keyframes toonDrop {
+  from { transform: translateY(-130%); }
+  to { transform: none; }
+}
+@keyframes toonPop {
+  from { opacity: 0; transform: translateY(18px) scale(0.86); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes toonHop {
+  0% { transform: translateY(0) scale(1.12, 0.8); }
+  45% { transform: translateY(-11px) scale(0.94, 1.08); }
+  100% { transform: none; }
+}
+@keyframes toonStamp {
+  0% { transform: scale(1.7) rotate(-18deg); }
+  100% { transform: none; }
+}
+@keyframes toonSwing {
+  25% { transform: rotate(2.4deg); }
+  55% { transform: rotate(-1.7deg); }
+  80% { transform: rotate(0.8deg); }
+}
+
+@media (max-width: 639px) {
+  .toon-btn { padding-inline: 14px; font-size: 14px; }
+  .toon-btn--lg { min-height: 52px; padding-inline: 20px; font-size: 17px; }
+  .toon-btn--sm { padding-inline: 11px; font-size: 13px; }
+  .toon-btn--icon { padding-inline: 8px; }
+  .toon-badge { width: 25px; height: 25px; }
+  .toon-badge > svg { width: 14px; height: 14px; }
+}
+
+/* Ponsel posisi mendatar: tinggi layar terbatas */
+@media (max-height: 500px) and (orientation: landscape) {
+  .toon-btn { min-height: 38px; font-size: 13.5px; padding-inline: 13px; }
+  .toon-btn--lg { --depth: 5px; min-height: 42px; font-size: 15px; }
+  .toon-btn--lg > svg { width: 22px; height: 22px; }
+  .toon-title { font-size: 19px !important; }
+  .toon-badge { width: 24px; height: 24px; }
+  .toon-badge > svg { width: 14px; height: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toon *,
+  .toon {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* Papan kayu yang ditancapkan di halaman rumah (Beranda) */
+.toon-signpost {
+  position: relative;
+}
+.toon-signpost::before,
+.toon-signpost::after {
+  content: '';
+  position: absolute;
+  top: 12px;
+  bottom: -30px;
+  width: 16px;
+  border: 3px solid var(--ink);
+  border-radius: 5px 6px 3px 3px;
+  background: var(--wood-lo);
+}
+.toon-signpost::before {
+  left: 13%;
+}
+.toon-signpost::after {
+  right: 13%;
+}
+.toon-signpost > .toon-wood {
+  position: relative;
+  z-index: 1;
+  background: linear-gradient(#cf9257b3, #cf9257b3), var(--grain) 0 0 / 220px 64px, var(--wood);
+}

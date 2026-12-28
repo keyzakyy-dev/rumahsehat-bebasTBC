@@ -1,0 +1,23 @@
+from sfx_lib import *
+
+# Frame mengikuti src/MateriGejalaVideo.tsx
+add(2, clack(), .40); add(7, clack(), .40); add(20, whoosh(1.2), .32)
+for i in range(13): add(48 + i * 5.4, clack(), .13)
+add(108, thud(), .30); add(177, pop(430), .32); add(187, pop(560), .28); add(225, thud(), .48)
+for f in (285, 294, 303, 312): add(f, clack(), .42); add(f + 7, pop(520), .24)
+add(373, chime(784, 4, .09), .18)
+for f in (453, 668, 828, 998): add(f, clack(), .42)
+add(522, pop(560), .30); add(560, whoosh(.5), .28)
+for i in range(14): add(574 + i * 2.8, clack(), .14)
+add(607, thud(), .40)
+add(717, pop(380), .30); add(724, whoosh(.7, 400, 2200), .16); add(761, pop(560), .28)
+for c in (792, 970, 1162, 1347): add(c, whoosh(1.0, 250, 2600), .40)
+add(863, pop(560), .30); add(923, pop(500), .28)
+for i in range(16): add(850 + i * 7, pop(rng.uniform(900, 1500), .06), .08)
+add(1031, pop(520), .28); add(1032, whoosh(.4, 300, 1800), .18); add(1065, pop(420), .28)
+add(1105, pop(460), .30); add(1124, whoosh(.9, 200, 1200), .24); add(1160, thud(), .32)
+add(1251, pop(520), .28); add(1286, chime(659, 5, .08), .20); add(1323, pop(600), .34)
+add(1408, chime(988, 3, .07), .22); add(1499, chime(784, 6, .075), .30)
+add(1541, whoosh(.6, 300, 2400), .28); add(1550, thud(), .28)
+for f in (1542, 1552): add(f, pop(480), .34)
+save('sfx_materi1.wav', 53)

@@ -1,0 +1,150 @@
+/* Kendali kecil Tur 3D: bersih seperti di web. Kayu hanya untuk papan pembuka, papan akhir, dan panah. */
+.tour-clean {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  color: #00172f;
+}
+.tour-chip,
+.tour-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  font-family: 'DM Sans', system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #00172f;
+  transition:
+    background-color 180ms,
+    transform 180ms;
+}
+.tour-chip {
+  background: rgb(255 255 255 / 0.93);
+}
+.tour-chip:hover { background: #ffffff; }
+.tour-act { background: #01ea75; }
+.tour-act:hover { background: #5cf5a8; }
+.tour-chip:active,
+.tour-act:active { transform: translateY(1px); }
+.tour-icon { width: 44px; padding: 0; }
+.tour-quiet {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #007a3d;
+}
+.tour-quiet:hover { color: #00172f; }
+
+/* Balon: satu-satunya tempat teks selama misi */
+.tour-card {
+  position: relative;
+  border-radius: 26px;
+  background: #ffffff;
+}
+.tour-tail {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  background: #ffffff;
+  border-radius: 5px;
+  rotate: 45deg;
+}
+
+/* Jejak misi sekaligus skor */
+.tour-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 16px 6px 7px;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.93);
+}
+.tour-step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #e8efeb;
+  transition:
+    background-color 300ms,
+    transform 300ms cubic-bezier(0.25, 1.5, 0.45, 1);
+}
+.tour-step::after {
+  content: '';
+  position: absolute;
+  inset: -4px -2px;
+}
+.tour-step > svg { width: 21px; height: 21px; }
+.tour-step[data-done='true'] { background: #01ea75; }
+.tour-step[aria-current] {
+  transform: scale(1.1);
+  box-shadow:
+    0 0 0 3px #ffffff,
+    0 0 0 6px #007a3d;
+  z-index: 1;
+}
+
+@media (max-width: 639px) {
+  .tour-bar { gap: 3px; padding: 5px 11px 5px 6px; }
+  .tour-step { width: 32px; height: 32px; }
+  .tour-step > svg { width: 18px; height: 18px; }
+  .tour-step[aria-current] { box-shadow: 0 0 0 2px #ffffff, 0 0 0 4.5px #007a3d; }
+  .tour-act { padding: 0 15px; font-size: 15px; }
+}
+
+/* Ponsel mendatar: balon dipadatkan supaya tidak menutupi logo dan bendanya */
+@media (max-height: 499px) {
+  .tour-card { padding: 12px 16px 8px; }
+  .tour-card > p:first-of-type { font-size: 16px; }
+  .tour-card > div { margin-top: 0; }
+}
+
+/* Penanda pada benda yang bisa disentuh */
+.tour-spot {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: none;
+}
+/* Tangan peraga: ujung telunjuk (atau tengah genggaman) tepat di titik bendanya */
+.tour-hand {
+  position: absolute;
+  left: calc(50% - 25px);
+  top: calc(50% - 6px);
+  transform-origin: 38% 10%;
+  pointer-events: none;
+  will-change: transform;
+}
+.tour-hand.is-grip {
+  left: calc(50% - 34px);
+  top: calc(50% - 44px);
+}
+.tour-spot:focus-visible,
+.tour-clean :is(button):focus-visible {
+  outline: 3px solid #01ea75;
+  outline-offset: 3px;
+}
+.tour-late {
+  animation: tourLate 400ms ease-out 5s both;
+}
+@keyframes tourLate {
+  from { opacity: 0; visibility: hidden; }
+  to { opacity: 1; visibility: visible; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-late { animation: none; }
+}

@@ -1,0 +1,14 @@
+CARA MENJALANKAN WEB RUMAH SEHAT BEBAS TBC
+
+Yang dibutuhkan: Node.js 18 atau lebih baru.
+
+1. Ekstrak Kode_Sumber_Web.zip.
+2. Buka terminal pada folder hasil ekstrak.
+3. Jalankan:
+     npm install
+     npm run build
+     npm run preview
+4. Buka alamat yang tertulis di terminal, biasanya http://localhost:4173
+
+Aset 3D ada di folder "Aset 3D Blender", sama dengan yang ada di folder M11.
+Kode_Sumber_Video.zip berisi proyek Remotion. Jalankan npm install, lalu npm run studio.

@@ -2,7 +2,7 @@
 node_modules/
 
 # Build outputs
-Web/dist/
+File Sumber/Web/dist/
 
 # Environment & OS files
 .env
@@ -14,10 +14,14 @@ Thumbs.db
 ~$*
 
 # Agent internal guidelines
-Logbook/PANDUAN_LOGBOOK_AGENT.md
+File Sumber/Panduan Internal/
 
 # Logs
 *.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Berkas besar, hanya disimpan lokal dan di Google Drive
+File Sumber/Video-Remotion/out/*_raw.mp4
+M16 - Showcase dan Presentasi/Produk Final/Kode_Sumber_*.zip

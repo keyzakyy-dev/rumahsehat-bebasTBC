@@ -1,0 +1,71 @@
+DAFTAR ISI FOLDER
+Proyek A2: Rumah Sehat Bebas TBC
+Sistem Multimedia, Kelas A, Institut Teknologi Garut
+
+
+FOLDER PER MINGGU
+
+M9 - Pembentukan Tim dan Proposal
+   Proposal Konsep A2
+
+M10 - Storyboard dan Desain
+   Flowchart dan storyboard web (Word dan PDF)
+   Panduan teknis dan spesifikasi aset 3D
+   Diagram Flowchart dan Wireframe: berkas draw.io dan gambar PNG
+   Desain UI dan Prototype FigCraft: desain, prototype desktop, prototype mobile
+
+M11 - Produksi Aset dan Pengembangan Awal
+   Laporan progres M11 (Word dan PDF)
+   Draf naskah konten (Word dan PDF)
+   Presentasi konsep (PowerPoint dan PDF)
+   Aset-3D-Blender: rumah 3D lengkap dan 9 modul terpisah, sama dengan web sekarang
+   Lampiran Gambar Laporan
+   Logo Identitas Web: logo versi awal
+
+M12 - Produksi dan Cek Progres 50 Persen
+   Laporan progres M12 (Word dan PDF)
+
+M13 - Penyelesaian Produksi dan Pengembangan
+   Laporan progres M13 (Word dan PDF)
+   Audio Narasi Final: 15 rekaman Bahasa Indonesia, 15 rekaman Basa Sunda
+   Video Edukasi 1080p: tiga video MP4 dan takarirnya
+
+M14 - Integrasi dan Uji Pengguna
+   Laporan uji teknis (Word dan PDF)
+   Instrumen uji pengguna: kuesioner siap cetak
+   Rekap_Uji_Pengguna.xlsx: MASIH KOSONG, diisi setelah uji pengguna
+
+M15 - Revisi dan Laporan Akhir
+   Laporan Akhir: MASIH DRAF, cari tulisan [DIISI TIM]
+   Poster A3 (PDF siap cetak dan PNG)
+   Video Demo 98 detik, 1080p, bertakarir
+
+M16 - Showcase dan Presentasi
+   Presentasi showcase (PowerPoint dan PDF)
+   Panduan demo
+   Produk Final: kode sumber web dan video, serta aset 3D (sama dengan M11)
+
+
+FOLDER PENDUKUNG
+
+Logbook
+   Logbook tim M9 sampai M16, dipakai sepanjang proyek
+
+File Sumber
+   Berkas kerja yang dipakai lintas minggu
+   Web: kode aplikasi web 3D
+   Video-Remotion: proyek pembuatan video
+   Audio: rekaman asli, rekaman bersih, musik latar
+   Logo: konsep dan hasil akhir logo
+   Aset 3D: skrip ekspor dan versi awal .blend yang dibahas laporan M11
+
+
+MENCARI TUJUH LUARAN PROYEK
+
+1. Proposal konsep               M9       sudah ada
+2. Storyboard dan desain         M10      sudah ada
+3. Produk final dan file sumber  M16      sudah ada, aset 3D .glb (.blend menyusul)
+4. Laporan akhir                 M15      draf, menunggu uji pengguna
+5. Video demo 1-2 menit          M15      sudah ada, menunggu persetujuan tim
+6. Poster A3                     M15      sudah ada, menunggu persetujuan tim
+7. Logbook dan penilaian         Logbook  penilaian sejawat belum diisi
