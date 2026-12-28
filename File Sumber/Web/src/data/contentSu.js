@@ -70,7 +70,6 @@ export const UI_COPY = {
       headingAccent: 'Fakta',
       headingSuffix: ' TBC',
       desc: 'Uji pemahamanmu atas enam anggapan populer seputar TBC.',
-      playAudioAria: 'Putar audio pernyataan',
       playAudioTitle: 'Dengarkan audio',
       prevAria: 'Pernyataan Sebelumnya',
       nextAria: 'Pernyataan Berikutnya',
@@ -83,7 +82,6 @@ export const UI_COPY = {
       finishTitle: (n, t) => (n === t ? 'Semua jawabanmu tepat!' : `${n} jawabanmu tepat. Coba lagi?`),
       answeredLabel: 'Terjawab',
       reset: 'Ulangi',
-      ttsAnswerPrefix: 'Jawabannya adalah',
     },
     cek: {
       houseAria: 'Ilustrasi rumah yang membaik mengikuti jawabanmu',
@@ -294,7 +292,6 @@ export const UI_COPY = {
       headingAccent: 'Fakta',
       headingSuffix: ' TBC',
       desc: 'Uji pamahaman anjeun kana genep anggapan anu sering kapendak ngeunaan TBC.',
-      playAudioAria: 'Setel sora pernyataan',
       playAudioTitle: 'Dangukeun sora',
       prevAria: 'Pernyataan Samemehna',
       nextAria: 'Pernyataan Saterasna',
@@ -307,7 +304,6 @@ export const UI_COPY = {
       finishTitle: (n, t) => (n === t ? 'Sadaya waleran anjeun leres!' : `${n} waleran anjeun leres. Cobian deui?`),
       answeredLabel: 'Kawaler',
       reset: 'Balikan',
-      ttsAnswerPrefix: 'Waleranana nyaeta',
     },
     cek: {
       houseAria: 'Ilustrasi imah anu beuki sehat nuturkeun jawaban anjeun',

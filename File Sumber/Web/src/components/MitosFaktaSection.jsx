@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Check, Volume2, X } from 'lucide-react'
+import { Check, X } from 'lucide-react'
 import { getMitosFakta, getUiCopy } from '../data/contentSu'
 import Cite from './Cite'
 import { CITES } from '../data/references'
-import { playClickSfx, playFixSfx, playSuccessFanfare, speakText } from '../utils/sound'
+import { playClickSfx, playFixSfx, playSuccessFanfare } from '../utils/sound'
 import { clamp01, smooth, usePinned, useScrollFrame } from '../utils/scrollScene'
 import { COMPARE_OVERLAP } from './CompareSection'
 import { pillOutline, pillPrimary, Words } from './SectionHead'
@@ -122,21 +122,9 @@ export default function MitosFaktaSection({ lang = 'id', muted, scrollBoxRef }) 
               const right = choice === item.status
               return (
                 <article key={item.id} data-card className={cardClass}>
-                  <div className="flex items-center justify-between">
-                    <span className="text-[15px] tabular-nums text-[#667085]">
-                      {item.id} / {items.length}
-                    </span>
-                    <button
-                      type="button"
-                      aria-label={`${ui.playAudioAria} ${item.id}`}
-                      onClick={() =>
-                        speakText(choice ? `${item.statement} ${ui.ttsAnswerPrefix} ${item.status}. ${item.explanation}` : item.statement, muted, undefined, lang)
-                      }
-                      className="-mr-2 flex h-11 w-11 items-center justify-center rounded-full text-[#007A3D] transition hover:bg-[#ECFDF3]"
-                    >
-                      <Volume2 className="h-5 w-5" />
-                    </button>
-                  </div>
+                  <span className="text-[15px] tabular-nums text-[#667085]">
+                    {item.id} / {items.length}
+                  </span>
 
                   <p className="mt-3 min-h-[3.6em] text-balance font-display text-[25px] font-semibold leading-[1.18] tracking-[-0.025em] text-[#00172F] sm:mt-5 sm:text-[36px]">
                     {item.statement}
